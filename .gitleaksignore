@@ -1,0 +1,7 @@
+# Public chain identifiers in spike evidence (Soroban contract IDs, an EVM contract address,
+# transaction and contract hashes), flagged by the generic-api-key rule. No secret keys: checked 2026-12-19.
+862563bf02dd8e9c7b89f08d4c2e51aab0ee7a45:spike/checkchain.mjs:generic-api-key:3
+862563bf02dd8e9c7b89f08d4c2e51aab0ee7a45:spike/evidence/run-1001-events.json:generic-api-key:1
+862563bf02dd8e9c7b89f08d4c2e51aab0ee7a45:spike/evidence/run-1002.json:generic-api-key:114
+862563bf02dd8e9c7b89f08d4c2e51aab0ee7a45:spike/evidence/run-1003.json:generic-api-key:114
+862563bf02dd8e9c7b89f08d4c2e51aab0ee7a45:spike/run.mjs:generic-api-key:25
