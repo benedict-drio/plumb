@@ -2,7 +2,7 @@
 
 **Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.**
 
-Plumb reads any Stellar mainnet account's public history, Soroban DeFi included, and computes its 2026 virtual-asset tax statement under the Nigeria Revenue Service's Information Circular 2026/21. That means FIFO cost, and USD gains converted at the CBN's official rate for each day. A Soroban contract seals each statement, so anyone handed a copy can check that it's the one Plumb computed.
+Plumb is being built to read any Stellar mainnet account's public history, Soroban DeFi included, and compute its 2026 virtual-asset tax statement under the Nigeria Revenue Service's Information Circular 2026/21. That means FIFO cost, and USD gains converted at the CBN's official rate for each day. A Soroban contract will seal each statement, so anyone handed a copy can check that it's the one Plumb computed.
 
 > Status: in development for Stellar Hacks: Full Orbit. The live page currently shows the two sources every statement line rests on, the CBN official rate and the latest mainnet ledger, read on the server about once a minute. The statement itself, the recompute command and the seal contract are not built yet.
 

@@ -4,7 +4,7 @@ import { xdr, scValToNative, StrKey } from "@stellar/stellar-sdk";
 const RPC = process.env.RPC ?? "https://mainnet.sorobanrpc.com";
 const BACKSTOPS = [
   "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7", // Blend v2 backstop (docs.blend.capital/mainnet-deployments)
-  "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ", // Blend v1 backstop
+  "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ", // Blend v2.1 backstop
 ];
 const back = Number(process.argv[2] ?? 17000);
 async function rpc(method, params) {

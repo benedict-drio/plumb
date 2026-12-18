@@ -1,0 +1,38 @@
+# Evidence
+
+Every public claim, and the proof behind it. Proofs are append-only. Claims are re-checked against live state before anything is published.
+
+## Claims
+
+| # | Claim (verbatim) | Appears in | Proof | Status | Checked |
+|---|---|---|---|---|---|
+| C-1 | "Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged." | README title, site h1, repo description, llms.txt | none yet: needs the statement engine (M2) | unverified. Every surface shows it with an "in development" status line; none says the statement exists | 2026-12-19 |
+| C-2 | "rebuilding real mainnet Blend users' balances exactly from Horizon history, 65 of 65 accounts to the stroop" | README "Evidence so far", spike/README.md | E-002 | verified | 2026-12-19 |
+| C-3 | The CBN's NFEM rate is "the official exchange rate for the day" | site signature label ("CBN official rate (NFEM)"), README | E-003 | verified | 2026-12-18 |
+| C-4 | The site shows the live CBN rate and the latest mainnet ledger, read on the server about once a minute | README status line, site | E-004 | verified | 2026-12-18 |
+| C-5 | "The NRS hasn't yet published the list of approved price aggregators that the circular's paragraph 9.2(2) requires" | README limits | E-007 | verified (re-check before submitting: the NRS may publish it) | 2026-12-18 |
+| C-6 | CCTP USDC from Arc testnet to a muxed Stellar address: 3 of 3 runs, 9.9 s, 10.5 s, 12.0 s | spike/README.md | E-001 | verified (testnet: the transactions disappear when the testnet resets; captures in spike/evidence/) | 2026-12-18 |
+
+## Proofs
+
+| # | Date | Claim | Proof | Commit |
+|---|---|---|---|---|
+| E-001 | 2026-12-18 | CCTP relay Arc testnet → Stellar testnet, invoice ID carried in `to_muxed_id` | `spike/evidence/run-100{1,2,3}*.json` (raw events), spike/README.md | 862563b |
+| E-002 | 2026-12-19 | 65/65 real Blend users' balances rebuilt exactly from Horizon effects + fees | [`docs/evidence/E-002-balance-rebuild-2026-12-19.md`](evidence/E-002-balance-rebuild-2026-12-19.md) | 7b5dca2 |
+| E-003 | 2026-12-18 | CBN: the NFEM rate (`weightedAvgRate`) is the official rate for the day; no weekend or holiday rows | [`docs/evidence/E-003-cbn-official-rate-2026-12-18.md`](evidence/E-003-cbn-official-rate-2026-12-18.md) + the full API response `.json` | — |
+| E-004 | 2026-12-18 | Production first screen serves real CBN and Horizon reads, re-read at runtime; audit has no FAIL lines | [`docs/evidence/E-004-hello-world-production-2026-12-18.md`](evidence/E-004-hello-world-production-2026-12-18.md) | 785a8c1 |
+| E-005 | 2026-12-19 | Local CI (pre-push gate in a fresh clone) passes on `main` and stops a deliberately broken commit (exit 1) | output below | a8e4199 |
+| E-006 | 2026-12-18 | Horizon's history window rolls forward (elder ledger 59,760,721 → 59,761,441 in one evening) | [`docs/evidence/E-006-horizon-rolling-retention-2026-12-18.md`](evidence/E-006-horizon-rolling-retention-2026-12-18.md) | — |
+| E-007 | 2026-12-18 | No NRS approved-aggregator list is published: absent from the circular's 28 pages, from the VA Reporting Framework Regulations 2026 (S.I. 50) and from the NRS tax-guides page | Documents read in full on 2026-12-18: NRS Information Circular 2026/21 and S.I. 50 of 2026 (nrs.gov.ng/taxpayer-services/tax-guides-and-manuals) | — |
+
+### E-005 output
+
+```text
+local CI: secrets scan (full history)
+local CI: gate on a8e419911fee64236eabef19016f77c66106824b in a fresh clone
+      Tests  6 passed (6)
+local CI: passed
+   c3a3813..a8e4199  main -> main
+
+hook exit on broken commit: 1
+```

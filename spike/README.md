@@ -32,7 +32,7 @@ Can a Stellar account's balances be rebuilt exactly from public history? That is
 
 | Step | Script | Source |
 |---|---|---|
-| Find live Blend pools and their users | `reconcile/find.mjs [ledgersBack]` | mainnet RPC `getEvents` on the Blend v1/v2 backstops (IDs from docs.blend.capital/mainnet-deployments) |
+| Find live Blend pools and their users | `reconcile/find.mjs [ledgersBack]` | mainnet RPC `getEvents` on the Blend v2 and v2.1 backstops (IDs from docs.blend.capital/mainnet-deployments) |
 | Find Soroswap liquidity providers | `reconcile/pairs.mjs`, `reconcile/soroswap.mjs` | `SoroswapPair` events; router ID from github.com/soroswap/core `public/mainnet.contracts.json` |
 | Rebuild balances and compare | `reconcile/reconcile.mjs <G…>` | Horizon `/effects` + `fee_charged` on all transactions (including failed), exact stroops vs `/accounts` |
 
