@@ -8,3 +8,16 @@ dist/
 target/
 .DS_Store
 spike/keys/
+
+# Next.js app
+/.next/
+/out/
+/build
+/coverage
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+/ui-audit/
+*.pem
+*.key
+.pnpm-debug.log*

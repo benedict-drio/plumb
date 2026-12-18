@@ -1,0 +1,6 @@
+{
+  "name": "Plumb",
+  "thesis": "Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.",
+  "lede": "Paste any Stellar address and Plumb reads its public history, Soroban DeFi included, then computes the 2026 statement under NRS Circular 2026/21: FIFO cost, USD gains converted at the CBN official rate for each day. Each line links the transaction or rate it came from, and a Soroban contract seals the statement so anyone handed a copy can check it.",
+  "themeColor": "#16171a"
+}

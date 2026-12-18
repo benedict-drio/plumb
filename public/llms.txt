@@ -1,0 +1,10 @@
+# Plumb
+
+> Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.
+
+Paste any Stellar address and Plumb reads its public history, Soroban DeFi included, then computes the 2026 statement under NRS Circular 2026/21: FIFO cost, USD gains converted at the CBN official rate for each day. Each line links the transaction or rate it came from, and a Soroban contract seals the statement so anyone handed a copy can check it.
+
+## Status
+
+- In development for Stellar Hacks: Full Orbit (deadline 2026-12-29). The statement, the recompute command and the seal contract are not live yet; this file will list their links when they are.
+- Feasibility evidence in this repository: spike/README.md (CCTP relay on testnet; exact balance rebuild for 65 of 65 real Blend users on mainnet).
