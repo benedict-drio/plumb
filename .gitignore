@@ -1,0 +1,10 @@
+internal/
+node_modules/
+.env
+.env.*
+!.env.example
+.playwright-mcp/
+dist/
+target/
+.DS_Store
+spike/keys/
