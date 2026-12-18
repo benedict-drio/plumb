@@ -25,3 +25,28 @@ node run.mjs <invoiceId> [amountUsdc=1] [finality=1000]
 ```
 
 Not covered yet: Base or Ethereum Sepolia as the source chain, and muxed contract (`W…`) recipients.
+
+## Spike 2: rebuild real mainnet DeFi balances from Horizon (read-only)
+
+Can a Stellar account's balances be rebuilt exactly from public history? That is the base a tax statement needs.
+
+| Step | Script | Source |
+|---|---|---|
+| Find live Blend pools and their users | `reconcile/find.mjs [ledgersBack]` | mainnet RPC `getEvents` on the Blend v1/v2 backstops (IDs from docs.blend.capital/mainnet-deployments) |
+| Find Soroswap liquidity providers | `reconcile/pairs.mjs`, `reconcile/soroswap.mjs` | `SoroswapPair` events; router ID from github.com/soroswap/core `public/mainnet.contracts.json` |
+| Rebuild balances and compare | `reconcile/reconcile.mjs <G…>` | Horizon `/effects` + `fee_charged` on all transactions (including failed), exact stroops vs `/accounts` |
+
+Result (2026-12-19):
+- 183 Blend users were active in about 6 days; 65 were created after Horizon's history floor (2025-11-08).
+- **All 65 rebuilt exactly, every asset, to the stroop**: 10,070 effects, 6,084 transactions.
+- A Soroswap liquidity provider also rebuilt exactly.
+
+Limits:
+- Accounts older than the history floor need their opening balance worked backward from the live balance.
+- Custom (non-SAC) Soroban tokens such as Soroswap LP shares aren't in Horizon. Their deposit and withdraw legs are.
+
+```sh
+cd spike && npm ci
+node reconcile/find.mjs 17000          # pools and users from the last ~day
+node reconcile/reconcile.mjs <G-address>
+```
