@@ -4,15 +4,14 @@ import { AddressForm } from "@/components/address-form";
 import { SiteHeader } from "@/components/site-header";
 import { StatementView } from "@/components/statement/statement-view";
 import { shortAccount } from "@/lib/format";
+import site from "@/lib/site.json";
 import { checkAddress, getStatement } from "@/lib/statement";
 
 type Props = { params: Promise<{ address: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { address } = await params;
-  const check = checkAddress(decodeURIComponent(address));
-  return { title: check.ok ? `2026 statement · ${shortAccount(check.account)} · Plumb` : "Plumb" };
-}
+// Static, so the title and preview tags ship in the first <head> for every reader;
+// metadata that awaited params would stream after the page for most user agents.
+export const metadata: Metadata = { title: `2026 statement · ${site.name}` };
 
 function Problem({ title, message, input }: { title: string; message: string; input: string }) {
   return (
@@ -69,7 +68,7 @@ export default function Page({ params }: Props) {
         <Body params={params} />
       </Suspense>
       <p className="mt-16 max-w-[60ch] text-small text-text-muted">
-        Plumb computes under NRS Information Circular 2026/21; it doesn&rsquo;t advise. Gains and cost basis are in development: this statement shows disposal proceeds. Prices are from the Stellar DEX, pending the NRS approved-aggregator list.
+        {site.thesis} Plumb computes under NRS Information Circular 2026/21; it doesn&rsquo;t advise. Gains and cost basis are in development: this statement shows disposal proceeds. Prices are from the Stellar DEX, pending the NRS approved-aggregator list.
       </p>
     </main>
   );
