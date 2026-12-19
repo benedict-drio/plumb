@@ -8,7 +8,7 @@ import site from "@/lib/site.json";
 export default function Home() {
   return (
     <main className="mx-auto max-w-page px-4 py-12 sm:px-8 sm:py-20">
-      <h1 className="text-display font-semibold tracking-tight text-balance">{site.thesis}</h1>
+      <h1 className="font-display text-display font-normal tracking-[-0.012em] text-balance">{site.thesis}</h1>
       <p className="mt-6 max-w-[65ch] text-lede text-pretty text-text-muted">{site.lede}</p>
       <Signature />
     </main>

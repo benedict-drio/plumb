@@ -2,5 +2,5 @@
   "name": "Plumb",
   "thesis": "Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.",
   "lede": "In development for Stellar Hacks: Full Orbit. Plumb is being built to read any Stellar account's public history, Soroban DeFi included, and compute its 2026 statement under NRS Circular 2026/21, linking every line to the transaction or CBN rate it came from. Below, live: the two sources every line will rest on.",
-  "themeColor": "#16171a"
+  "themeColor": "#16191d"
 }

@@ -49,3 +49,25 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** a `pre-push` hook is the CI. It scans the full history for secrets (gitleaks), then runs lint with zero warnings, typecheck, test and build in a fresh clone of the exact commit being pushed. A failing gate stops the push.
 **Evidence:** E-005.
 **Consequences:** there's no CI badge; E-005 and the commands in the README are the proof. Revisit if Actions becomes available.
+
+## D-006 · The seal contract runs on testnet · 2026-12-19 · accepted
+**Decision:** the Soroban seal contract is deployed to Stellar testnet. Statements are computed from mainnet history; only their fingerprints are sealed on testnet.
+**Alternatives:** mainnet, which is durable but costs a small real XLM fee per seal.
+**Consequences:**
+- Testnet resets erase contract state. Each seal shown in the README keeps a durable capture (the transaction and the contract's stored value read back) in `docs/evidence/`.
+- The README's limits section says the seal is on testnet.
+
+## D-007 · Design direction: the plumb line · 2026-12-19 · accepted
+**Context:** three concepts were built as specimens on real data and screenshotted at 375 and 1440 px: A "Dropline" (slate and chalk, a line per figure), B "Harmattan" (warm haze, the 2026 CBN rate as a year strip), C "Workings" (squared paper, the arithmetic ticked and circled).
+**Decision:** A, reworked.
+- **Signature:** every statement line hangs a plumb line from its naira figure. A traced figure's line is solid and its brass bob rests on its source (the transaction, the CBN rate). A flagged figure's line is dashed and stops short at a tag of orange flagging tape, beside the reason. The line never reaches a source it doesn't have. This is the claim drawn: "traces to" means the line reaches the ground.
+- **Type:** Newsreader (display, optical sizes), Public Sans (text), IBM Plex Mono (hashes). All SIL Open Font License, loaded through `next/font`.
+- **Colour:** one dark theme: `surface` wet slate, `text` chalk, `traced` brass (the bob and the one action), `flagged` flagging-tape orange, `danger` kept separate for Plumb's own failures. Contrast is measured in `src/app/globals.css`.
+**Alternatives:** B lost because its signature and total fell below the first screen and its headline ran 6 lines on a phone. C lost because a school exercise book reads as playful on a document handed to a landlord or embassy, and its headline ran 7 lines on a phone.
+**Evidence:**
+- Squint test (blurred): the claim is the dominant mass.
+- Black-and-white test: the brass "Read 2026" button is the only solid light block.
+- ui-audit: phone headline 5 lines at 32 px; signature visible on every viewport.
+**Consequences:**
+- Instrument Serif, Instrument Sans and JetBrains Mono were the first pick and were dropped: none contains the naira sign (U+20A6), checked in every Google Fonts subset file. Any future font must pass the same check.
+- The category references (Koinly, CoinTracker) refuse automated captures (Cloudflare), so the visual bar against them is checked by hand at the UI pass.
