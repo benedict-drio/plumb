@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AddressForm } from "@/components/address-form";
 import { HomeExample, HomeExampleReading } from "@/components/home-example";
@@ -43,17 +44,23 @@ export default function Home() {
           </Suspense>
         </div>
         <section aria-labelledby="h-check" className="max-w-[42ch] border-t border-divider pt-6 lg:col-start-1 lg:row-start-2 lg:self-start">
-          <h2 id="h-check" className="font-display text-[1.375rem] leading-tight">
+          <h2 id="h-check" className="font-display text-h3">
             Handed a statement?
           </h2>
           <p className="mt-2 text-text-muted">
-            Each statement has a fingerprint. Sealing writes it to Plumb&rsquo;s contract on Stellar testnet, and anyone can recompute the statement from the chain and look the seal up:
+            Each statement has a fingerprint. Sealing writes it to Plumb&rsquo;s contract on Stellar testnet, and anyone can recompute the statement from the chain and look the seal up.
           </p>
+          <p className="mt-2">
+            <Link className="inline-flex min-h-11 items-center underline decoration-traced underline-offset-4" href="/verify">
+              Check a statement in the browser <span aria-hidden="true">&nbsp;→</span>
+            </Link>
+          </p>
+          <p className="mt-2 text-small text-text-muted">Or from a terminal, with the open-source engine:</p>
           <pre className="mt-3 overflow-x-auto rounded border border-divider bg-surface-raised px-3 py-2 font-mono text-small">
             <code>node engine/cli.ts G… --verify</code>
           </pre>
           <p className="mt-2 text-small text-text-muted">
-            <a className="inline-flex min-h-11 items-center underline decoration-divider underline-offset-4 hover:decoration-traced" href={REPO} rel="noreferrer" target="_blank">
+            <a className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 hover:decoration-traced" href={REPO} rel="noreferrer" target="_blank">
               The engine and the command, open source on GitHub
             </a>
           </p>

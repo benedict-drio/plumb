@@ -25,7 +25,7 @@ export function SealDetails({ seal, already }: { seal: Seal; already?: boolean }
         {already === false ? "Sealed just now on Stellar testnet" : "Sealed on Stellar testnet"}
       </p>
       <p className="seal-meta">
-        ledger {seal.ledger.toLocaleString("en-US")} · {utcStamp(seal.sealedAt)} ·{" "}
+        testnet ledger {seal.ledger.toLocaleString("en-US")} · {utcStamp(seal.sealedAt)} ·{" "}
         <a className="src-link" href={`${EXPLORER}/contract/${seal.contract}`} rel="noreferrer" target="_blank">
           contract {short(seal.contract)}
         </a>
@@ -38,7 +38,9 @@ export function SealDetails({ seal, already }: { seal: Seal; already?: boolean }
           </>
         ) : null}
       </p>
-      <p className="seal-note">Read back from the contract. Anyone handed this statement can recompute its fingerprint and look it up there.</p>
+      <p className="seal-note">
+        Read back from Plumb&rsquo;s contract, which holds this statement&rsquo;s fingerprint and when it was sealed. A seal can&rsquo;t be changed or overwritten. The test network is Stellar&rsquo;s public network for trials.
+      </p>
     </div>
   );
 }
@@ -63,7 +65,7 @@ export function SealForm({
           {pending ? "Sealing on testnet…" : "Seal this statement"}
         </button>
         <p id="seal-why" className="seal-note">
-          Writes its fingerprint to Plumb&rsquo;s contract on Stellar testnet, so anyone handed this statement can check it&rsquo;s the one Plumb computed.
+          Writes its fingerprint to Plumb&rsquo;s contract on Stellar testnet, Stellar&rsquo;s public network for trials, so anyone handed this statement can check it&rsquo;s the one Plumb computed.
         </p>
       </div>
       <p className="seal-error" role="alert" aria-live="polite">

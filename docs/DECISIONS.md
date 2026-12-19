@@ -130,3 +130,21 @@ Append-only. To change a decision, add a new entry that supersedes it.
 - Units paid onward to another account, or a shape the function doesn't allow, are not guessed.
 **Alternatives:** treating a pool deposit as a disposal of the units given up: no paragraph supports it either, and it would put a naira figure on a reading; the flag says the reading is open instead. Keying positions by protocol: mixes pools, and through the aggregator the protocol isn't the pool's.
 **Consequences:** engine 0.3.0 (D-012). On the D-010 account (2026-12-19) unclassified contract lines fall from 41 to 13, disposals rise from 4 to 13, and the first gain computed from 2026 lots is ₦219.01 (E-011). Pool deposits and withdrawals carry a flag until an adviser confirms the reading and shares are read from the pool contracts.
+
+## D-014 · The statement head leads with traced naira, then flagged naira · 2026-12-19 · accepted
+**Context:** the head's biggest figure was total disposal proceeds (₦736,809.85 on the D-010 account), labelled "from 13 disposals". Four of the 13 had no price and weren't in it, three were valued with a flag, and the figure itself carried no flag: the first number on the page broke the thesis it sits under. A reader outside tax also took proceeds for income.
+**Decision:** the head shows the proceeds that are fully traced (₦326,153.87 from 6 disposals) at display size, then the proceeds valued with a flag (₦410,655.98 from 3) in the flag colour, then a sentence counting the disposals with no value (4) and saying proceeds are what was received, not a gain and not tax. Net gain follows on its own line. The split is computed from the lines in the interface; the statement and its fingerprint are unchanged, so existing seals still match.
+**Alternatives:** keep the proceeds total with a flag beside it: smaller change, but the headline would still be a figure part of which can't be traced. Add the split to the statement's totals: changes every fingerprint for no new information.
+**Consequences:** the head reads as the thesis in numbers; the share flagged is visible at once instead of being implied by a line count.
+
+## D-015 · A browser check at /verify · 2026-12-19 · accepted
+**Context:** the people the thesis names as receivers of a statement (a landlord, a lender, an embassy) could check one only with git, pnpm and the CLI. The statement page also showed only 16 of the fingerprint's 64 characters.
+**Decision:** `/verify?a=<address>&f=<fingerprint>` recomputes the statement with the same engine and shared cache as the statement page, compares fingerprints, and reads the seal for the handed fingerprint from the testnet contract. It answers in one of four words: MATCHES · SEALED, MATCHES · NOT SEALED, DOESN'T MATCH (with the reasons a 2026 statement changes, and the seal if the handed fingerprint was sealed for this account), NOT CHECKED (a source didn't answer). The statement page prints the full fingerprint and the engine version, with a copy button and a link to `/verify` filled in.
+**Alternatives:** the statement page only, with a prefilled CLI command: a developer could verify, the receiver still couldn't.
+**Consequences:** the check needs Plumb's server to recompute, so it is a convenience, not a substitute: the CLI stays the way to verify without trusting Plumb, and the page says so.
+
+## D-016 · Receipts under 0.001 of their asset fold into one row · 2026-12-19 · accepted
+**Context:** on the D-010 account, 101 of 116 receipts are under 0.001 of their asset (most are 1 stroop: spam), each listed as its own flagged line, burying receipts of 55,582 XLM and 169,999 XLM.
+**Decision:** within a group, receipts whose every move is under 10,000 stroops (0.001 of the asset) are folded into one `<details>` row giving their count and totals per asset; opened, it lists every one with its transaction. They stay in the line and flag counts and in the fingerprint; only the display folds.
+**Alternatives:** hide them: breaks "every figure carries its trace or its flag". A naira threshold: needs a price for assets that have none.
+**Consequences:** the not-classified group shows the receipts that matter first; nothing is removed.

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { Line } from "../../engine/types";
 import { LineItem, StatementHead } from "@/components/statement/statement-view";
-import { utcStamp } from "@/lib/format";
 import { EXAMPLE, getExample } from "@/lib/statement";
 
 /** One disposal whose gain is fully traced, and one that is flagged, from the live statement. */
@@ -21,7 +20,7 @@ export async function HomeExample() {
   if (!r.ok)
     return (
       <section className="stmt" aria-label="Example statement" data-signature>
-        <p className="label">Example · 2026 statement · {EXAMPLE.name}</p>
+        <h2 className="stmt-title">Example · 2026 statement · {EXAMPLE.name}</h2>
         <p className="mt-3 text-danger">The example couldn&rsquo;t be read just now. {r.message}</p>
         <p className="mt-3">
           <Link className="example-link" href={href}>
@@ -33,9 +32,9 @@ export async function HomeExample() {
   const s = r.statement;
   return (
     <section className="stmt" aria-label="Example statement" data-signature>
-      <StatementHead s={s} label="Example · 2026 statement" />
+      <StatementHead s={s} label="Example · 2026 statement" heading="h2" />
       <p className="example-who">
-        {EXAMPLE.name}: an account {EXAMPLE.publisher} publishes under its own name, not a taxpayer&rsquo;s. Read <time dateTime={s.readAt}>{utcStamp(s.readAt)}</time> from Stellar mainnet.
+        {EXAMPLE.name}: an account {EXAMPLE.publisher} publishes under its own name, not a taxpayer&rsquo;s.
       </p>
       <ol className="lines">
         {pick(s.lines).map((l) => (
@@ -55,9 +54,9 @@ export async function HomeExample() {
 export function HomeExampleReading() {
   return (
     <section className="stmt" aria-label="Example statement" aria-busy="true">
-      <p className="label">Example · 2026 statement · {EXAMPLE.name}</p>
+      <h2 className="stmt-title">Example · 2026 statement · {EXAMPLE.name}</h2>
       <p className="mt-3 font-display text-h2">Reading 2026 from Stellar mainnet…</p>
-      <p className="mt-2 max-w-[44ch] text-text-muted">Every operation from Horizon, the CBN&rsquo;s rate for each day, and the Stellar DEX&rsquo;s prices.</p>
+      <p className="mt-2 max-w-[44ch] text-text-muted">Every operation from Horizon, the CBN&rsquo;s rate for each day, and the Stellar DEX&rsquo;s prices. The first read takes up to 20 seconds.</p>
     </section>
   );
 }

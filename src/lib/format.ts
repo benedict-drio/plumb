@@ -48,3 +48,10 @@ export function utcStamp(iso: string): string {
   const mm = String(d.getUTCMinutes()).padStart(2, "0");
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()} ${hh}:${mm} UTC`;
 }
+
+/** The period a statement covers: the whole year once it has closed, else the year to the day it was read (WAT). */
+export function periodLabel(readAt: string): string {
+  const d = wat(readAt);
+  if (d.getUTCFullYear() > 2026) return "1 Jan – 31 Dec 2026";
+  return `1 Jan – ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} 2026, year to date`;
+}

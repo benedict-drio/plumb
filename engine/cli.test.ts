@@ -22,7 +22,7 @@ describe("recompute CLI", () => {
   it("rejects a mistyped address with a message, exit 1", () => {
     const r = run("GABC");
     expect(r.status).toBe(1);
-    expect(r.stdout + r.stderr).toMatch(/isn't a valid Stellar account address/);
+    expect(r.stdout + r.stderr).toMatch(/That's 4 characters; a Stellar G… address is 56/);
   });
 
   it("rejects a fingerprint that isn't 64 hex characters, exit 1", () => {

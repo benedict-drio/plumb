@@ -19,8 +19,12 @@
   --text-figure--line-height: 0.95;
   --text-line-figure: 1.625rem; /* a statement line's naira value */
   --text-line-figure--line-height: 1.15;
+  --text-h1: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+  --text-h1--line-height: 1.1;
   --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
   --text-h2--line-height: 1.2;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --text-h3--line-height: 1.25;
   --text-lede: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
   --text-lede--line-height: 1.5;
   --text-body: 1rem;
@@ -35,7 +39,7 @@
   --color-surface-raised: oklch(0.245 0.014 250);
   --color-text: oklch(0.95 0.008 95); /* chalk */
   --color-text-muted: oklch(0.74 0.01 250);
-  --color-border: oklch(0.52 0.012 250); /* controls: 3:1 */
+  --color-border: oklch(0.56 0.012 250); /* controls: 3:1 on surface and surface-raised */
   --color-divider: oklch(0.36 0.012 250); /* decorative lines only */
   --color-traced: oklch(0.8 0.11 82); /* brass: the bob that reaches a source; the one action */
   --color-on-traced: oklch(0.19 0.02 80);
@@ -92,17 +96,60 @@
   .stmt .group { margin-top: 2.5rem; display: flex; align-items: baseline; gap: 0.6rem; font-family: var(--font-display); font-size: var(--text-h2); line-height: 1.2; font-weight: 400; }
   .stmt .group .count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--color-text-muted); }
   .stmt .group .count.fl { color: var(--color-flagged); }
-  .stmt .group-intro { margin-top: 0.35rem; color: var(--color-text-muted); max-width: 60ch; }
-  .stmt .group-note { margin-top: 1rem; color: var(--color-flagged); max-width: 62ch; }
+  .stmt .group-intro { margin-top: 0.35rem; color: var(--color-text-muted); max-width: 65ch; }
+  .stmt .group-note { margin-top: 1rem; color: var(--color-flagged); max-width: 65ch; scroll-margin-top: 1rem; }
+  .stmt .group-note .note-name { font-weight: 600; }
+  .stmt .subgroup { margin-top: 1.75rem; font-family: var(--font-display); font-size: var(--text-h3); line-height: var(--text-h3--line-height); font-weight: 400; }
+  .stmt .group { scroll-margin-top: 1rem; }
+
+  /* /verify's answer: a word that carries the state without colour, then the reason */
+  .verdict { padding-block: 1rem; border-block: 1px solid var(--color-divider); }
+  .verdict-mark { font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.12em; }
+  .verdict[data-tone="traced"] .verdict-mark { color: var(--color-traced); }
+  .verdict[data-tone="flagged"] .verdict-mark { color: var(--color-flagged); }
+  .verdict[data-tone="danger"] .verdict-mark { color: var(--color-danger); }
+
+  /* the fingerprint, whole, with the way to check it */
+  .stmt .fprint { margin-top: 1.25rem; }
+  .stmt .fprint-label { font-size: var(--text-small); color: var(--color-text-muted); }
+  .stmt .fprint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; }
+  .stmt .fprint .fp { font-family: var(--font-mono); font-size: var(--text-small); overflow-wrap: anywhere; min-width: 0; }
+  .stmt .fprint-note { font-size: var(--text-small); color: var(--color-text-muted); max-width: 65ch; }
+  .stmt .fprint-note a, .stmt .group-note a, .line .flagtags a { color: var(--color-text); text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 3px; }
+  .stmt .fprint-note a:hover, .line .flagtags a:hover { text-decoration-color: var(--color-traced); }
+
+  /* the section index: the way around a long statement */
+  .stmt .index { margin-top: 2rem; padding-block: 0.75rem; border-block: 1px solid var(--color-divider); }
+  .stmt .index-lines { font-size: var(--text-small); color: var(--color-text-muted); }
+  .stmt .index-lines .fl { color: var(--color-flagged); }
+  .stmt .index ul { margin: 0.25rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .stmt .index a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; font-family: var(--font-display); font-size: 1.25rem; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 4px; }
+  .stmt .index a:hover { text-decoration-color: var(--color-traced); }
+  .stmt .index .count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--color-text-muted); }
+
+  /* dust receipts: one row that opens to every line */
+  .stmt .dust { border-bottom: 1px solid var(--color-divider); }
+  .stmt .dust summary { min-height: 2.75rem; display: flex; align-items: center; gap: 0.5rem; padding-block: 0.5rem; cursor: pointer; color: var(--color-text-muted); overflow-wrap: anywhere; }
+  .stmt .dust summary::marker { color: var(--color-text-muted); }
+  .stmt .dust[open] summary { color: var(--color-text); }
   .stmt .group-note .settle { color: var(--color-text-muted); }
   .stmt .label { font-size: var(--text-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
-  .stmt .total { margin-top: 0.5rem; font-family: var(--font-display); font-size: var(--text-figure); line-height: var(--text-figure--line-height); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
-  .stmt .sum { margin-top: 0.6rem; color: var(--color-text-muted); }
+  .stmt .stmt-title { font-size: var(--text-label); line-height: var(--text-label--line-height); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); font-weight: 400; }
+  .stmt .account { margin-top: 0.35rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; }
+  .stmt .addr { font-family: var(--font-mono); font-size: var(--text-small); overflow-wrap: anywhere; min-width: 0; }
+  .stmt .period { font-size: var(--text-small); color: var(--color-text-muted); }
+  .copy-btn { display: inline-flex; min-height: 2.75rem; min-width: 2.75rem; align-items: center; justify-content: center; padding-inline: 0.5rem; font-family: var(--font-text); font-size: var(--text-small); color: var(--color-text); text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 3px; }
+  .copy-btn:hover { text-decoration-color: var(--color-traced); }
+  .stmt .total { margin-top: 0.75rem; font-family: var(--font-display); font-size: var(--text-figure); line-height: var(--text-figure--line-height); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
+  .stmt .total-word { font-family: var(--font-text); font-size: var(--text-body); letter-spacing: 0; color: var(--color-text-muted); }
+  .stmt .total-flagged { margin-top: 0.35rem; font-family: var(--font-display); font-size: var(--text-h3); line-height: var(--text-h3--line-height); color: var(--color-flagged); font-variant-numeric: lining-nums tabular-nums; }
+  .stmt .sum { margin-top: 0.6rem; color: var(--color-text-muted); max-width: 65ch; }
+  .stmt .sum .gain-total { color: var(--color-text); }
   .stmt .sum .fl { color: var(--color-flagged); white-space: nowrap; }
   .stmt .sum .fl.wrap { white-space: normal; } /* a phrase, not a count: it may break on a phone */
   .stmt .note-incomplete { margin-top: 0.5rem; color: var(--color-flagged); }
-  .stmt .key { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-size: var(--text-small); color: var(--color-text-muted); }
-  .stmt .key div { display: grid; grid-template-columns: var(--spacing-drop) auto; column-gap: 0.875rem; align-items: center; }
+  .stmt .key { margin-top: 1.25rem; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-size: var(--text-small); color: var(--color-text-muted); }
+  .stmt .key li { display: grid; grid-template-columns: var(--spacing-drop) auto; column-gap: 0.875rem; align-items: center; }
   .stmt .key svg { width: var(--spacing-drop); height: 1.75rem; overflow: visible; color: var(--color-text); }
   .stmt .example-who { margin-top: 1rem; max-width: 62ch; font-size: var(--text-small); color: var(--color-text-muted); }
   .stmt .example-more { margin-top: 0.5rem; }
@@ -139,16 +186,19 @@
   .line .value { grid-row: value; margin-top: 0.2rem; font-family: var(--font-display); font-size: var(--text-line-figure); line-height: var(--text-line-figure--line-height); font-variant-numeric: lining-nums tabular-nums; }
   .line .value.nil { color: var(--color-text-muted); font-size: 1.25rem; }
   .line .calc { grid-row: calc; color: var(--color-text-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .line .beside { grid-row: beside; margin-top: 0.25rem; color: var(--color-text-muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .line .beside { grid-row: beside; margin-top: 0.25rem; color: var(--color-text-muted); overflow-wrap: anywhere; max-width: 65ch; }
   .line .gain { grid-row: gain; margin-top: 0.35rem; font-size: 0.9375rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .line .gain .gain-label { color: var(--color-text); font-weight: 500; }
   .line .gain .gain-figure { color: var(--color-text); }
   .line .gain[data-unknown] { color: var(--color-text-muted); }
   .stmt .sum.gains { margin-top: 0.25rem; }
-  .line .notes { grid-row: notes; margin-top: 0.5rem; color: var(--color-flagged); font-size: 0.9375rem; display: grid; gap: 0.35rem; }
+  .line .notes { grid-row: notes; margin-top: 0.5rem; color: var(--color-flagged); display: grid; gap: 0.35rem; max-width: 65ch; }
+  .line .flagtags { grid-row: notes; margin-top: 0.35rem; color: var(--color-flagged); }
+  .line .flagtags a { color: var(--color-flagged); text-decoration-color: currentColor; }
   .line .notes .settle { color: var(--color-text-muted); }
   .line .src { grid-row: src; margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.9rem; font-family: var(--font-mono); font-size: 0.8125rem; }
-  .stmt .src-link, .line .src-link { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: underline; text-decoration-color: var(--color-divider); text-underline-offset: 3px; }
+  .stmt .src-link, .line .src-link { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 3px; }
+  .line .src-fixed { color: var(--color-text-muted); }
   .stmt .src-link:hover, .line .src-link:hover { text-decoration-color: var(--color-traced); }
   .line .para { color: var(--color-text-muted); }
 
@@ -164,7 +214,7 @@
   .drop .knot { position: absolute; left: 50%; top: 0.55rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid var(--color-text); background: var(--color-surface); transform: translateX(-50%); }
   .drop .bob { position: absolute; left: 50%; bottom: 0.85rem; width: 0.9rem; height: 1.15rem; background: var(--color-traced); transform: translateX(-50%); clip-path: polygon(50% 100%, 0 40%, 18% 0, 82% 0, 100% 40%); }
   .line[data-flagged] .drop .str { bottom: 0.9rem; background: repeating-linear-gradient(var(--color-text) 0 5px, transparent 5px 9px); }
-  .drop .tag { position: absolute; left: 50%; bottom: 0.2rem; width: 1rem; height: 0.7rem; background: var(--color-flagged); transform: translateX(-1px) skewY(-10deg); }
+  .drop .tag { position: absolute; left: 50%; bottom: 0.2rem; width: 1rem; height: 0.7rem; background: var(--color-flagged); transform: translateX(-50%) skewY(-10deg); }
   .line:hover .str, .line:focus-within .str { background-color: var(--color-traced); }
   .line[data-flagged]:hover .str, .line[data-flagged]:focus-within .str { background: repeating-linear-gradient(var(--color-flagged) 0 5px, transparent 5px 9px); }
 
@@ -195,5 +245,15 @@
     .drop .bob, .drop .tag { animation: plumb-settle 0.35s 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
     @keyframes plumb-drop { from { transform: translateX(-50%) scaleY(0); } }
     @keyframes plumb-settle { from { opacity: 0; translate: 0 -0.4rem; } }
+    /* while a statement is read: the line pays out and is drawn back, until the figures arrive */
+    .reading-drop .str { animation: plumb-pay 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+    .reading-drop .bob { animation: plumb-ride 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+    @keyframes plumb-pay { from { transform: translateX(-50%) scaleY(0.25); } }
+    @keyframes plumb-ride { from { translate: 0 -3.4rem; } }
   }
+
+  /* the reading state: one plumb line, shaped like the statement's own */
+  .reading-drop { position: relative; width: var(--spacing-drop); height: 5.5rem; margin-top: 1.5rem; }
+  .reading-drop .str { position: absolute; left: 50%; top: 0; height: 4.4rem; width: 2px; background: var(--color-text); transform: translateX(-50%); transform-origin: top; }
+  .reading-drop .bob { position: absolute; left: 50%; top: 4.3rem; width: 0.9rem; height: 1.15rem; margin-left: -0.45rem; background: var(--color-traced); clip-path: polygon(50% 100%, 0 40%, 18% 0, 82% 0, 100% 40%); }
 }

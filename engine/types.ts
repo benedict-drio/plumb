@@ -19,27 +19,27 @@ export const FLAGS = {
   },
   "payment-or-own-wallet": {
     reason: "Sent to another account. If it's your own wallet it isn't a disposal (¶7.2.2); if it paid someone, it is.",
-    settle: "Your answer: whose account is it?",
+    settle: "The account holder's answer: whose account it is.",
   },
   "receipt-unclassified": {
     reason: "Received from another account: a purchase, a gift, income or your own wallet. Each has a different cost base.",
-    settle: "Your answer: where did it come from?",
+    settle: "The account holder's answer: where it came from.",
   },
   "unrecognised-contract": {
     reason: "A Soroban contract Plumb doesn't know yet moved these funds, so the movement is listed but not classified.",
-    settle: "Support for this protocol in the engine.",
+    settle: "Classifying this contract, which Plumb's engine doesn't do yet.",
   },
   "defi-yield-not-separated": {
     reason: "A withdrawal can include interest earned, which is income on receipt (¶10.4). It isn't separated from the deposit yet.",
-    settle: "Position tracking in the engine (in development).",
+    settle: "Reading the position's interest from the protocol, which Plumb's engine doesn't do yet.",
   },
   "cost-basis-unknown": {
     reason: "Some of the units given up were held before 2026 or received without a classification, so their dollar cost isn't known and the gain isn't computed.",
-    settle: "The account's earlier history, or your answer on the receipts it came from.",
+    settle: "The account's earlier history, or the holder's answer on the receipts it came from.",
   },
   "holdings-unreconciled": {
     reason: "This asset's balance moved in ways the statement doesn't classify (an offer filled, a pool, a claimable balance), so the units it holds can't be matched to their cost one by one.",
-    settle: "Support for those movements in the engine (in development).",
+    settle: "Classifying those movements, which Plumb's engine doesn't do yet.",
   },
   "pool-share-unrecorded": {
     reason: "Units went into or came out of a liquidity pool for a pool share, a Soroban token Horizon doesn't record. The circular doesn't name pools: this reads the share as a ¶10.2 receipt token, though a pool rebalances between its assets, and any swap the route made on the way isn't separated.",
@@ -47,7 +47,7 @@ export const FLAGS = {
   },
   "not-yet-classified": {
     reason: "This kind of operation isn't classified by the engine yet.",
-    settle: "Support in the engine (in development).",
+    settle: "Classifying this kind of operation, which Plumb's engine doesn't do yet.",
   },
   "history-incomplete": {
     reason: "Horizon's public history doesn't reach back to the start of 2026 for this account.",

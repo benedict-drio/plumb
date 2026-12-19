@@ -9,7 +9,10 @@ export function SiteHeader() {
         <PlumbMark className="h-6 w-auto" />
         {site.name}
       </Link>
-      <p className="text-right font-mono text-label text-text-muted">2026 · NRS Circular 2026/21</p>
+      <p className="text-right font-mono text-label text-text-muted">
+        <span className="max-[359px]:hidden">2026 · </span>
+        <span className="whitespace-nowrap">NRS Circular 2026/21</span>
+      </p>
     </header>
   );
 }

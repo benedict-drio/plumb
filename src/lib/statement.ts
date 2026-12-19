@@ -15,6 +15,9 @@ export type StatementResult =
   | { ok: true; statement: Statement }
   | { ok: false; code: StatementError["code"]; message: string };
 
+/** Stands in for a pasted secret key on its way to the statement page, so the key itself never reaches a URL, a log or the browser's history. */
+export const SECRET_MARK = "-secret-key";
+
 /** Validates without network: the page can answer a mistyped address at once. */
 export function checkAddress(input: string): { ok: true; account: string } | { ok: false; message: string } {
   try {

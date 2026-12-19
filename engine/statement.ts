@@ -40,11 +40,21 @@ export function accountFromInput(input: string): string {
 }
 const tooLarge = () => new StatementError("too-large", "This account has more than 10,000 operations or effects since 2026 began, more than this build reads in one statement.");
 
+/** Says what is wrong with something that isn't an account address, specifically enough to fix it. */
+export function addressProblem(s: string): string {
+  if (/^S[A-Z2-7]{55}$/.test(s)) return "That's a secret key, which signs for the account: never paste it anywhere. Plumb needs the public address, which starts with G.";
+  if (s.startsWith("C")) return "That's a contract address. Plumb reads accounts: a G… or M… address.";
+  if (!/^[GM]/.test(s)) return `A Stellar account address starts with G (or M for a muxed address); this starts with ${s ? `"${s[0]}"` : "nothing"}.`;
+  const want = s.startsWith("G") ? 56 : 69;
+  if (s.length !== want) return `That's ${s.length} characters; a Stellar ${s.startsWith("G") ? "G…" : "M…"} address is ${want}. Check for a missing or extra character.`;
+  return "That isn't a valid Stellar account address: one character is mistyped (its checksum doesn't match).";
+}
+
 class StrKeyError extends StatementError {
   constructor(s: string) {
     super(
       "invalid-address",
-      s.startsWith("C") ? "That's a contract address. Plumb reads accounts: a G… or M… address." : "That isn't a valid Stellar account address (G… or M…). Check for a missing or mistyped character.",
+      addressProblem(s),
     );
   }
 }

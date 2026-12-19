@@ -1,14 +1,24 @@
 import Link from "next/link";
+import { AddressForm } from "@/components/address-form";
+import { SiteHeader } from "@/components/site-header";
 import site from "@/lib/site.json";
+
+export const metadata = { title: `No page here · ${site.name}` };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-page px-4 py-16 sm:px-8 sm:py-24">
-      <p className="text-small text-text-muted">{site.name}</p>
-      <h1 className="mt-2 text-h1 font-semibold">There&rsquo;s nothing at this address.</h1>
-      <Link href="/" className="mt-6 inline-flex min-h-11 items-center text-accent underline underline-offset-4">
-        Back to {site.name}
-      </Link>
+    <main className="mx-auto box-content max-w-doc px-4 py-8 sm:px-8 sm:py-12">
+      <SiteHeader />
+      <div className="mt-10 max-w-[40rem]">
+        <h1 className="font-display text-h1">No page here.</h1>
+        <p className="mt-3 text-text-muted">To read an account&rsquo;s 2026 statement, paste its address.</p>
+        <div className="mt-6">
+          <AddressForm />
+        </div>
+        <Link href="/" className="mt-6 inline-flex min-h-11 items-center underline decoration-border underline-offset-4 hover:decoration-traced">
+          Back to {site.name}
+        </Link>
+      </div>
     </main>
   );
 }

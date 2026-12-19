@@ -6,9 +6,10 @@ import { readSeal, sealConfig } from "@/lib/seal";
 import { sealStatement } from "@/app/s/[address]/actions";
 import { SealDetails, SealForm } from "./seal-form";
 
-type Read = { ok: true; seal: Seal | null } | { ok: false };
+export type Read = { ok: true; seal: Seal | null } | { ok: false };
 
-async function cachedSeal(contractId: string, fingerprint: string): Promise<Read> {
+/** The contract's seal for a fingerprint, read through a short cache; `ok: false` when the contract didn't answer. */
+export async function cachedSeal(contractId: string, fingerprint: string): Promise<Read> {
   "use cache";
   cacheLife("seconds");
   try {

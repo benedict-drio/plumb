@@ -24,7 +24,7 @@ node engine/cli.ts GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP --ve
 
 It prints the statement, its fingerprint, and the seal it finds for that fingerprint in the contract. On 2026-12-19 the site sealed this account's statement (fingerprint `4ceb17c0…5f4b`, [tx `104781…eb47`](https://stellar.expert/explorer/testnet/tx/1047815367ffdd5d9d6cf23b5fba1c21ee59ff0eafc95c087dc9e5792347eb47), testnet ledger 6,330,098), and the CLI recomputed the same fingerprint and read that seal back ([E-014](docs/EVIDENCE.md)). The account still trades, so its 2026 statement changes until the year closes; a later run gives a new fingerprint, which no one has sealed yet.
 
-**3. Check a statement you were handed.** `--fingerprint <hex>` compares the fingerprint printed on it with a fresh recompute and looks it up in the contract. Exit status: 0 sealed and matching, 2 not sealed or not matching, 1 error.
+**3. Check a statement you were handed.** In the browser, [plumb-gray.vercel.app/verify](https://plumb-gray.vercel.app/verify) takes the address and the fingerprint printed on the statement, recomputes it and reads the seal. Without trusting Plumb's server, `--fingerprint <hex>` does the same from your own clone. Exit status: 0 sealed and matching, 2 not sealed or not matching, 1 error.
 
 ## What it does
 
