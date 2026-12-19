@@ -71,6 +71,7 @@ Every public sentence is listed with its proof in the claims table in [docs/EVID
 - **Prices:** the NRS hasn't yet published the list of approved price aggregators that the circular's paragraph 9.2(2) requires. Plumb names its price source, the Stellar DEX, and labels it as pending that list.
 - **Cost basis:** holdings bought before 2026 have no cost on the statement unless the holder declares one, so their gains are flagged, not computed. On the example account, 11 of 13 disposals are flagged this way. A declared cost needs a CBN rate for its purchase date, which Plumb can read from 2 December 2024.
 - **The holder's answers** are the holder's word. The signature proves the answers came from whoever controls the account's key; it doesn't prove they're true.
+- **No signed example:** the example account is XOXNO's, so nobody here can answer its flags or sign its seal. Holder signing is shown on testnet accounts and in tests ([E-016](docs/EVIDENCE.md)), not on a public mainnet statement.
 - **DeFi:**
   - Contracts Plumb doesn't recognise are listed and flagged `not-yet-classified`.
   - Pool shares aren't recorded, and yield isn't separated from a withdrawal.
