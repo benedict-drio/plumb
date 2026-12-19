@@ -20,7 +20,7 @@ export async function HomeExample() {
   if (!r.ok)
     return (
       <section className="stmt" aria-label="Example statement" data-signature>
-        <h2 className="stmt-title">Example · 2026 statement · {EXAMPLE.name}</h2>
+        <h2 className="stmt-title">Example · 2026 tax statement · {EXAMPLE.name}</h2>
         <p className="mt-3 text-danger">The example couldn&rsquo;t be read just now. {r.message}</p>
         <p className="mt-3">
           <Link className="example-link" href={href}>
@@ -32,7 +32,7 @@ export async function HomeExample() {
   const s = r.statement;
   return (
     <section className="stmt" aria-label="Example statement" data-signature>
-      <StatementHead s={s} label="Example · 2026 statement" heading="h2" />
+      <StatementHead s={s} label="Example · 2026 tax statement" heading="h2" />
       <p className="example-who">
         {EXAMPLE.name}: an account {EXAMPLE.publisher} publishes under its own name, not a taxpayer&rsquo;s.
       </p>

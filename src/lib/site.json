@@ -1,6 +1,7 @@
 {
   "name": "Plumb",
+  "product": "2026 Nigerian crypto tax statement for a Stellar account",
   "thesis": "Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.",
-  "lede": "Paste a Stellar address. Plumb reads the account's 2026 history from Horizon, Soroban DeFi included, values each disposal in dollars at the CBN rate for its day, and hangs a line from every figure to its source.",
+  "lede": "Paste a Stellar address to get its 2026 Nigerian crypto tax statement under the Nigeria Revenue Service's Circular 2026/21. Plumb reads the account's history from Horizon, Soroban DeFi included, values each disposal in dollars at the Central Bank of Nigeria's rate for its day, and hangs a line from every figure to its source.",
   "themeColor": "#16191d"
 }

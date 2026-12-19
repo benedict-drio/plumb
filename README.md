@@ -2,7 +2,7 @@
 
 **Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.**
 
-Plumb reads any Stellar mainnet account's public history and produces its 2026 Nigerian virtual-asset tax statement under the Nigeria Revenue Service's Information Circular 2026/21, Soroban DeFi included. A small Soroban contract seals each statement's fingerprint, so anyone handed a statement can check that it's the one Plumb computed. Anyone can recompute it from the chain with one command.
+Plumb reads a Stellar mainnet account's public history (up to 10,000 operations in 2026; see [Limits](#limits)) and produces its 2026 Nigerian virtual-asset tax statement under the Nigeria Revenue Service's Information Circular 2026/21, Soroban DeFi included. A small Soroban contract seals each statement's fingerprint, so anyone handed a statement can check that it's the one Plumb computed. Anyone can recompute it from the chain with one command.
 
 - **Live:** [plumb-gray.vercel.app](https://plumb-gray.vercel.app)
 - **Example statement:** [XOXNO Accumulator](https://plumb-gray.vercel.app/s/GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP), an account XOXNO publishes on xoxno.com ([D-010](docs/DECISIONS.md))
@@ -71,7 +71,8 @@ Every public sentence is listed with its proof in the claims table in [docs/EVID
 - **DeFi:**
   - Contracts Plumb doesn't recognise are listed and flagged `not-yet-classified`.
   - Pool shares aren't recorded, and yield isn't separated from a withdrawal.
-- **Speed:** the first read of an account after each deploy computes from scratch, which took 9–20 s in our runs. Later reads are served from a shared cache.
+- **Size:** an account with more than 10,000 operations or effects since 2026 began is refused, with a message that says so. This build reads a statement in one pass.
+- **Speed:** the first read of an account after each deploy computes from scratch, which took 9–27 s in our runs. Later reads are served from a shared cache and are usually faster; a large statement (a 2 MB page) still took 4–27 s on repeat reads.
 - **Weekend rates:** the rule for weekend and holiday disposals (the last CBN rate before the day) is Plumb's reading of the circular, recorded in [D-003](docs/DECISIONS.md). A tax adviser hasn't confirmed it yet.
 
 ## Run it
@@ -93,3 +94,7 @@ Sealing from a local copy needs `PLUMB_SEAL_CONTRACT` and `PLUMB_SEALER_SECRET` 
 | `contracts/seal/` | The Soroban seal contract |
 | `spike/` | Feasibility spikes and their captures |
 | `docs/` | Decisions, evidence, dependency facts |
+
+## License
+
+MIT: see [LICENSE](LICENSE). The fonts in `assets/fonts/` are under the SIL Open Font License; their licences are next to them.

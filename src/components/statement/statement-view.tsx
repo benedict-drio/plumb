@@ -233,7 +233,7 @@ function proceedsSplit(s: Statement) {
 const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
 
 /** The statement's head: whose, which period, the proceeds traced and flagged, gains and fees, and how to read the plumb lines. Shared by the statement and the home page's example. */
-export function StatementHead({ s, label = "2026 statement", heading: H = "h1" }: { s: Statement; label?: string; heading?: "h1" | "h2" }) {
+export function StatementHead({ s, label = "2026 tax statement", heading: H = "h1" }: { s: Statement; label?: string; heading?: "h1" | "h2" }) {
   const p = proceedsSplit(s);
   return (
     <>
@@ -252,13 +252,13 @@ export function StatementHead({ s, label = "2026 statement", heading: H = "h1" }
       ) : (
         <>
           <p className="total">
-            {naira(p.traced)} <span className="total-word">traced</span>
+            {naira(p.traced)} <span className="total-word">proceeds traced</span>
           </p>
           {p.nFlagged || p.nNone ? (
             <p className="total-flagged">
               {p.nFlagged ? (
                 <>
-                  <span className="fig">{naira(p.flagged)}</span> flagged
+                  <span className="fig">{naira(p.flagged)}</span> proceeds flagged
                 </>
               ) : (
                 <>

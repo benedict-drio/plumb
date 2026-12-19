@@ -12,7 +12,7 @@ type Props = { params: Promise<{ address: string }> };
 
 // Static, so the title and preview tags ship in the first <head> for every reader;
 // metadata that awaited params would stream after the page for most user agents.
-export const metadata: Metadata = { title: `2026 statement · ${site.name}` };
+export const metadata: Metadata = { title: `2026 tax statement · ${site.name}` };
 
 function Problem({ title, message, input }: { title: string; message: string; input: string }) {
   return (

@@ -46,8 +46,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: `${site.name} · ${site.thesis}`,
   description: site.thesis,
-  openGraph: { title: site.name, description: site.thesis, type: "website" },
-  twitter: { card: "summary_large_image", title: site.name, description: site.thesis },
+  openGraph: { title: `${site.name} · ${site.product}`, description: site.thesis, type: "website" },
+  twitter: { card: "summary_large_image", title: `${site.name} · ${site.product}`, description: site.thesis },
 };
 
 export const viewport: Viewport = { themeColor: site.themeColor };
