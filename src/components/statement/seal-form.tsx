@@ -19,7 +19,7 @@ function short(s: string): string {
 
 export function SealDetails({ seal, already }: { seal: Seal; already?: boolean }) {
   return (
-    <div className="seal" data-state="sealed" role="status">
+    <div className="seal" data-state="sealed" data-fresh={already === false || undefined} role="status">
       <p className="seal-head">
         <span className="seal-mark" aria-hidden="true" />
         {already === false ? "Sealed just now on Stellar testnet" : "Sealed on Stellar testnet"}
