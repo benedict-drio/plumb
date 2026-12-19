@@ -31,8 +31,8 @@ Verified facts about everything Plumb depends on. Each entry says how it was ver
 | Package | Pinned | Notes | Verified in |
 |---|---|---|---|
 | `@stellar/stellar-sdk` | 17.5.0 (app); 17.4.0 (spike) | Event XDR is property access, not methods: `e.body.v0.topics`, `e.contractId.toString()`. `ContractDataDurability.persistent` isn't a function; use `rpc.Server.getContractData(id, xdr.ScVal.scvLedgerKeyContractInstance())` | spike/events.mjs, spike/checkchain.mjs |
-| `soroban-sdk` (crate) | 30.1.0 (published 2026-12-18, MSRV 1.91) | Not used yet | crates.io API, 2026-12-19 |
-| Stellar CLI | 30.1.0 needed (30.0.1 installed locally) | — | GitHub releases, 2026-12-19 |
+| `soroban-sdk` (crate) | 30.1.0 (published 2026-12-18, MSRV 1.91) | contracts/seal; a plain `cargo build` refuses it: build with `stellar contract build` (CLI 30+) | crates.io API + build, 2026-12-19 |
+| Stellar CLI | 30.1.0, installed with `cargo install --locked stellar-cli@30.1.0` into ~/.cargo/bin (Homebrew stable is still 30.0.1) | deploys and invokes the seal | `stellar --version`, 2026-12-19 |
 
 ## Contracts we read (mainnet)
 
@@ -67,3 +67,10 @@ Verified facts about everything Plumb depends on. Each entry says how it was ver
 - `trade` effects double-count path payments. See the path-payment row above.
 - Horizon's oldest ledger moves forward (E-006). An account older than the window looks like it starts mid-history: rebuild its opening balance backward from the live balance.
 - The CBN API has no rows for weekends or holidays (D-003 sets the rule).
+
+## Seal (testnet), verified 2026-12-19
+- Contract `CAA2LESSKNVM5K7VGJVXYP3UXKFV3MU2LSDJY7M2JVPFYPN4N7CLCSQW`, wasm hash `81d52a2d…f7e5`, sealer `GDOJYTDCBZMSGOF6N3D376TCHI3XQ4I4VBW7GJESL22SFVZHZNISXOIA` (E-008).
+- Testnet RPC `https://soroban-testnet.stellar.org`: protocol 30, RPC 30.0.1; `ledgerRetentionWindow` 120,960 ledgers (about 7 days). A seal's tx hash can't be found from RPC events after that, which is why the app shows it only when it writes the seal.
+- SDK 17.5.0 `contract.Client.from({contractId, networkPassphrase, rpcUrl, publicKey, signTransaction})` reads the interface from the network; `Option<Seal>` comes back as `undefined` or a plain object with `timestamp` as a bigint; `signAndSend()` gives `getTransactionResponse.txHash`. A seal takes about 10 s from call to read-back.
+- Next.js 16 streams metadata from an async `generateMetadata` after `</head>` for user agents not in `htmlLimitedBots`; static `metadata` stays in the first `<head>`.
+- stellar.expert directory API `api.stellar.expert/explorer/public/directory/{C…}` names protocol contracts; Horizon `trade_aggregations` candles carry `close_r {n,d}` (exact); `invoke_host_function` operations carry `parameters` and `asset_balance_changes`.
