@@ -49,14 +49,3 @@ export async function HomeExample() {
     </section>
   );
 }
-
-/** Shaped like the example, while it is read for the first time. */
-export function HomeExampleReading() {
-  return (
-    <section className="stmt" aria-label="Example statement" aria-busy="true">
-      <h2 className="stmt-title">Example · 2026 statement · {EXAMPLE.name}</h2>
-      <p className="mt-3 font-display text-h2">Reading 2026 from Stellar mainnet…</p>
-      <p className="mt-2 max-w-[44ch] text-text-muted">Every operation from Horizon, the CBN&rsquo;s rate for each day, and the Stellar DEX&rsquo;s prices. The first read takes up to 20 seconds.</p>
-    </section>
-  );
-}

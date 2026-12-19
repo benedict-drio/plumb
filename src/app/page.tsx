@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { AddressForm } from "@/components/address-form";
-import { HomeExample, HomeExampleReading } from "@/components/home-example";
+import { HomeExample } from "@/components/home-example";
 import { SiteHeader } from "@/components/site-header";
 import site from "@/lib/site.json";
 
@@ -39,9 +38,9 @@ export default function Home() {
           </div>
         </div>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <Suspense fallback={<HomeExampleReading />}>
-            <HomeExample />
-          </Suspense>
+          {/* No Suspense: the example is cached ("use cache") and prerendered, so it is in the first paint. A
+              loading fallback here was painted first and swapped after load, shifting the page. */}
+          <HomeExample />
         </div>
         <section aria-labelledby="h-check" className="max-w-[42ch] border-t border-divider pt-6 lg:col-start-1 lg:row-start-2 lg:self-start">
           <h2 id="h-check" className="font-display text-h3">
