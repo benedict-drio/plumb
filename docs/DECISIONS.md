@@ -148,3 +148,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** within a group, receipts whose every move is under 10,000 stroops (0.001 of the asset) are folded into one `<details>` row giving their count and totals per asset; opened, it lists every one with its transaction. They stay in the line and flag counts and in the fingerprint; only the display folds.
 **Alternatives:** hide them: breaks "every figure carries its trace or its flag". A naira threshold: needs a price for assets that have none.
 **Consequences:** the not-classified group shows the receipts that matter first; nothing is removed.
+
+## D-017 · A public AGENTS.md and a current llms.txt · 2026-12-19 · accepted
+**Context:** AI reviewers and coding agents read `AGENTS.md` and `/llms.txt` first. The repository's AGENTS.md held local build workflow and was kept out of git, and the published llms.txt still described the statement, the CLI and the seal as not yet live.
+**Decision:** a public AGENTS.md describes the repository for any agent working in it: how to run, test and verify, where the claim is enforced in code, the conventions the code keeps, and the limits. It states facts, each traceable to a file, and gives no instructions about judging. The local workflow rules moved out of the repository. `/llms.txt` was rewritten to the current state with links to the pages, the source and the evidence.
+**Consequences:** `next dev` maintains a Next.js block inside AGENTS.md; it is committed with the file.

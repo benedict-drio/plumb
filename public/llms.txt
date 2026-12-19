@@ -2,9 +2,23 @@
 
 > Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.
 
-In development for Stellar Hacks: Full Orbit. Plumb is being built to read any Stellar account's public history, Soroban DeFi included, and compute its 2026 statement under NRS Circular 2026/21, linking every line to the transaction or CBN rate it came from. The live page shows the two sources every line will rest on: the CBN official rate and the latest mainnet ledger.
+Plumb reads a Stellar mainnet account's public history and computes its 2026 Nigerian virtual-asset tax statement under NRS Information Circular 2026/21, Soroban DeFi included. Each line links to the transaction and the CBN rate it rests on; a figure that can't be traced carries a flag and its reason. A Soroban contract on Stellar testnet seals each statement's fingerprint, and anyone can recompute a statement from the chain. Built for Stellar Hacks: Full Orbit.
 
-## Status
+## Pages
 
-- In development for Stellar Hacks: Full Orbit (deadline 2026-12-29). The statement, the recompute command and the seal contract are not live yet; this file will list their links when they are.
-- Feasibility evidence in this repository: spike/README.md (CCTP relay on testnet; exact balance rebuild for 65 of 65 real Blend users on mainnet).
+- [Home](https://plumb-gray.vercel.app/): paste an address; a live example statement
+- [Example statement](https://plumb-gray.vercel.app/s/GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP): XOXNO Accumulator, an account XOXNO publishes under its own name
+- [Check a statement](https://plumb-gray.vercel.app/verify): recompute an account's statement, compare a handed fingerprint, read its seal
+
+## Source and evidence
+
+- [Repository](https://github.com/benedict-drio/plumb): README, engine, seal contract
+- [Notes for agents](https://github.com/benedict-drio/plumb/blob/main/AGENTS.md): how to run, test and verify; where the claim is enforced in code
+- [Claims and proofs](https://github.com/benedict-drio/plumb/blob/main/docs/EVIDENCE.md): every public sentence with its evidence
+- [Decisions](https://github.com/benedict-drio/plumb/blob/main/docs/DECISIONS.md): why each rule is what it is
+- Seal contract on Stellar testnet: CAA2LESSKNVM5K7VGJVXYP3UXKFV3MU2LSDJY7M2JVPFYPN4N7CLCSQW
+- Recompute: `git clone https://github.com/benedict-drio/plumb && cd plumb && pnpm install && node engine/cli.ts <address> --verify`
+
+## Limits
+
+Seals are on Stellar testnet. The NRS hasn't published the approved price-aggregator list (¶9.2(2)), so prices come from the Stellar DEX, labelled as pending it. Holdings bought before 2026 have no cost on the statement, so their gains are flagged. Plumb computes under the circular; it doesn't advise.
