@@ -45,6 +45,7 @@
 
   /* Layout */
   --container-page: 76rem;
+  --container-doc: 52rem;
   --spacing-drop: 1.5rem; /* the plumb-line column beside every statement line */
 }
 
@@ -82,5 +83,91 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* The statement: plumb lines (D-007), figures in a right column on wide screens (D-009). */
+@layer components {
+  .stmt { min-width: 0; max-width: 52rem; }
+  .stmt .group { margin-top: 2.5rem; display: flex; align-items: baseline; gap: 0.6rem; font-family: var(--font-display); font-size: var(--text-h2); line-height: 1.2; font-weight: 400; }
+  .stmt .group .count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--color-text-muted); }
+  .stmt .group .count.fl { color: var(--color-flagged); }
+  .stmt .group-intro { margin-top: 0.35rem; color: var(--color-text-muted); max-width: 60ch; }
+  .stmt .group-note { margin-top: 1rem; color: var(--color-flagged); max-width: 62ch; }
+  .stmt .group-note .settle { color: var(--color-text-muted); }
+  .stmt .label { font-size: var(--text-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
+  .stmt .total { margin-top: 0.5rem; font-family: var(--font-display); font-size: var(--text-figure); line-height: var(--text-figure--line-height); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
+  .stmt .sum { margin-top: 0.6rem; color: var(--color-text-muted); }
+  .stmt .sum .fl { color: var(--color-flagged); white-space: nowrap; }
+  .stmt .note-incomplete { margin-top: 0.5rem; color: var(--color-flagged); }
+  .stmt .key { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-size: var(--text-small); color: var(--color-text-muted); }
+  .stmt .key div { display: grid; grid-template-columns: var(--spacing-drop) auto; column-gap: 0.875rem; align-items: center; }
+  .stmt .key svg { width: var(--spacing-drop); height: 1.75rem; overflow: visible; color: var(--color-text); }
+  .stmt .empty { margin-top: 2rem; color: var(--color-text-muted); }
+  .stmt .foot { margin-top: 1.5rem; font-family: var(--font-mono); font-size: var(--text-label); color: var(--color-text-muted); overflow-wrap: anywhere; }
+
+  .lines { list-style: none; padding: 0; margin: 0; }
+  .line {
+    display: grid;
+    grid-template-columns: var(--spacing-drop) minmax(0, 1fr);
+    grid-template-rows: [what] auto [value] auto [calc] auto [notes] auto [src] auto [end];
+    column-gap: 0.875rem;
+    padding: 1.1rem 0 1.2rem;
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .line > :not(.drop) { grid-column: 2; min-width: 0; }
+  .line .what { grid-row: what; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.15rem 1rem; align-items: baseline; font-weight: 500; overflow-wrap: anywhere; }
+  .line .date { color: var(--color-text-muted); font-size: var(--text-small); font-weight: 400; white-space: nowrap; }
+  .line .value { grid-row: value; margin-top: 0.2rem; font-family: var(--font-display); font-size: var(--text-line-figure); line-height: var(--text-line-figure--line-height); font-variant-numeric: lining-nums tabular-nums; }
+  .line .value.nil { color: var(--color-text-muted); font-size: 1.25rem; }
+  .line .calc { grid-row: calc; color: var(--color-text-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .line .notes { grid-row: notes; margin-top: 0.5rem; color: var(--color-flagged); font-size: 0.9375rem; display: grid; gap: 0.35rem; }
+  .line .notes .settle { color: var(--color-text-muted); }
+  .line .src { grid-row: src; margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.9rem; font-family: var(--font-mono); font-size: 0.8125rem; }
+  .line .src-link { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: underline; text-decoration-color: var(--color-divider); text-underline-offset: 3px; }
+  .line .src-link:hover { text-decoration-color: var(--color-traced); }
+  .line .para { color: var(--color-text-muted); }
+
+  /* the drop: from the figure to the source (traced) or to the note (flagged) */
+  .line .drop { grid-column: 1; grid-row: value / end; position: relative; }
+  .line[data-flagged] .drop { grid-row: value / src; }
+  .line[data-compact] { padding: 0.55rem 0 0.6rem; }
+  .line[data-compact] .src { margin-top: 0; }
+  .line[data-compact] .drop, .line[data-compact][data-flagged] .drop { grid-row: what / end; }
+  .line[data-compact][data-flagged] .drop .str { bottom: 1.1rem; }
+  .line[data-compact][data-flagged] .drop .tag { bottom: 0.55rem; }
+  .drop .str { position: absolute; left: 50%; top: 0.8rem; bottom: 1.15rem; width: 2px; transform: translateX(-50%); background: var(--color-text); transform-origin: top; }
+  .drop .knot { position: absolute; left: 50%; top: 0.55rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid var(--color-text); background: var(--color-surface); transform: translateX(-50%); }
+  .drop .bob { position: absolute; left: 50%; bottom: 0.85rem; width: 0.9rem; height: 1.15rem; background: var(--color-traced); transform: translateX(-50%); clip-path: polygon(50% 100%, 0 40%, 18% 0, 82% 0, 100% 40%); }
+  .line[data-flagged] .drop .str { bottom: 0.9rem; background: repeating-linear-gradient(var(--color-text) 0 5px, transparent 5px 9px); }
+  .drop .tag { position: absolute; left: 50%; bottom: 0.2rem; width: 1rem; height: 0.7rem; background: var(--color-flagged); transform: translateX(-1px) skewY(-10deg); }
+  .line:hover .str, .line:focus-within .str { background-color: var(--color-traced); }
+  .line[data-flagged]:hover .str, .line[data-flagged]:focus-within .str { background: repeating-linear-gradient(var(--color-flagged) 0 5px, transparent 5px 9px); }
+
+  /* wide screens: the figure in a right column, the line drops from it (D-009) */
+  @media (min-width: 48rem) {
+    .stmt .line { grid-template-columns: minmax(0, 1fr) 12rem var(--spacing-drop); grid-template-rows: [what] auto [value] auto [calc] auto [notes] auto [src] auto [end]; }
+    .stmt .line > :not(.drop) { grid-column: 1; }
+    .stmt .line .value { grid-column: 2; grid-row: what / calc; text-align: right; margin-top: 0; }
+    .stmt .line .drop { grid-column: 3; grid-row: what / end; }
+    .stmt .line[data-flagged] .drop { grid-row: what / src; }
+    /* compact lines carry no figure: title and sources share one row */
+    .stmt .line[data-compact] { grid-template-columns: minmax(0, 1fr) auto var(--spacing-drop); align-items: center; padding: 0.15rem 0; }
+    .stmt .line[data-compact] .what { grid-row: what; grid-column: 1; }
+    .stmt .line[data-compact] .src { grid-row: what; grid-column: 2; margin-top: 0; justify-content: flex-end; }
+    .stmt .line[data-compact] .drop,
+    .stmt .line[data-compact][data-flagged] .drop { grid-column: 3; grid-row: what / end; align-self: stretch; }
+    .stmt .line[data-compact] .drop .knot { top: 0.3rem; }
+    .stmt .line[data-compact] .drop .str { top: 0.6rem; bottom: 1.05rem; }
+    .stmt .line[data-compact] .drop .bob { bottom: 0.3rem; width: 0.7rem; height: 0.85rem; }
+    .stmt .line[data-compact][data-flagged] .drop .str { bottom: 0.85rem; }
+    .stmt .line[data-compact][data-flagged] .drop .tag { bottom: 0.3rem; width: 0.85rem; height: 0.6rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .drop .str { animation: plumb-drop 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .drop .bob, .drop .tag { animation: plumb-settle 0.35s 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+    @keyframes plumb-drop { from { transform: translateX(-50%) scaleY(0); } }
+    @keyframes plumb-settle { from { opacity: 0; translate: 0 -0.4rem; } }
   }
 }

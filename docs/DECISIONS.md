@@ -84,3 +84,12 @@ Append-only. To change a decision, add a new entry that supersedes it.
 - **Protocols are recognised from a table** of published addresses (`engine/protocols.ts`). Any other contract's movements are listed and flagged `unrecognised-contract`, never guessed.
 **Alternatives:** valuing every swap at the daily close: rejected, because a real 5 Dec 2026 swap would then be valued 15% above what the trade itself paid.
 **Consequences:** each reading is ours, not the circular's text, and could be confirmed by a tax adviser. The statement shows the paragraph on every line, so a reader can check the reading.
+
+## D-009 · The statement's layout: figures in a column, grouped by treatment · 2026-12-19 · accepted
+**Context:** the plumb line (D-007) was built three ways on a real 2026 statement (42 lines) and screenshotted at 375 and 1440 px: *hang* (the line beside each line's text), *rail* (one continuous line down the statement) and *ledger* (each figure in a right-hand column, the line dropping from it).
+**Decision:** ledger on wide screens, hang below 48rem.
+- On a wide screen the naira figures line up in one right-aligned column, the way a tax statement is read, and each plumb line hangs from its own figure.
+- Lines are grouped by treatment, each group stating its paragraph once: **Disposals** (full lines with the calculation), **Not taxable** and **Needs your answer** (one row each, grouped by the question that settles them).
+- The statement sits in a centred 52rem document column with the header aligned to it.
+**Alternatives:** hang put the figure under the title, so the eye had to hunt for it on a wide screen. Rail made a flagged segment hard to tell apart from its traced neighbours: the claim is per line, so the line must be per line. On a phone all three collapse to the same layout.
+**Consequences:** a line without a figure (not taxable, unclassified) still carries its plumb line to its transaction, so every line on the statement keeps the same trace-or-flag mark.
