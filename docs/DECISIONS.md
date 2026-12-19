@@ -71,3 +71,16 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Consequences:**
 - Instrument Serif, Instrument Sans and JetBrains Mono were the first pick and were dropped: none contains the naira sign (U+20A6), checked in every Google Fonts subset file. Any future font must pass the same check.
 - The category references (Koinly, CoinTracker) refuse automated captures (Cloudflare), so the visual bar against them is checked by hand at the UI pass.
+
+## D-008 · How the engine reads the circular for DeFi and swaps · 2026-12-19 · accepted
+**Context:** real Stellar accounts move most of their value through Soroban lending protocols (Blend, XOXNO) and swaps. The circular gives the rules; these are the readings the engine applies, each cited on the statement line.
+**Decision:**
+- **Deposit into a lending protocol** (supply, supply as collateral): not a disposal, ¶10.2(1). The position stands for the depositor's continuing interest and ownership, and realises no value.
+- **Withdrawal:** not a disposal, ¶10.2(1). Interest earned inside it is income on receipt (¶10.4); until position tracking exists, the line is flagged `defi-yield-not-separated`.
+- **Borrow:** not income, ¶7.2.6. **Repayment in kind** settles that liability: not a disposal, ¶7.2.6.
+- **Collateral sold by the protocol to repay a debt** (XOXNO `repay_debt_with_collateral`): a swap disposal of the collateral, ¶9.1.2(b), even though the account's own balance barely moves.
+- **Swap proceeds** are the dollar FMV of the asset received (¶9.1.2(b)). When either leg is USDC, the trade fixes that value at the USDC leg's peg (¶9.5(1)), and a stablecoin given up is measured against its peg. Otherwise the received asset is valued at the day's Stellar DEX close (UTC day).
+- **The disposal date** for the CBN rate is the date in Nigeria (WAT, UTC+1).
+- **Protocols are recognised from a table** of published addresses (`engine/protocols.ts`). Any other contract's movements are listed and flagged `unrecognised-contract`, never guessed.
+**Alternatives:** valuing every swap at the daily close: rejected, because a real 5 Dec 2026 swap would then be valued 15% above what the trade itself paid.
+**Consequences:** each reading is ours, not the circular's text, and could be confirmed by a tax adviser. The statement shows the paragraph on every line, so a reader can check the reading.

@@ -1,0 +1,76 @@
+# Data contracts
+
+The seam between the engine (`engine/`, pure TypeScript) and everything that shows its output: the web app, the recompute command and the seal. The types live in `engine/types.ts`; this file explains them. Change both together.
+
+## Units
+
+| Quantity | Type | Unit |
+|---|---|---|
+| Token amount | `bigint` | stroops (10⁻⁷ of a unit), as Horizon reports them |
+| Naira | `bigint` | kobo |
+| USD value, USD price, CBN rate | `Q` (`{ n: bigint, d: bigint }`) | exact rational (`engine/q.ts`): a division such as naira ÷ rate loses nothing (Illustration 2 needs it) |
+
+No floating point anywhere in the engine. One rounding rule: a naira value is computed exactly (USD × rate) and rounded **half up to the kobo, once, at the line**. Totals add rounded lines.
+
+## Figure: a naira value that carries its trace or its flag
+
+```ts
+type Figure =
+  | { kind: "traced"; kobo: bigint; sources: [Source, ...Source[]] }
+  | { kind: "flagged"; kobo: bigint | null; sources: Source[]; flags: [Flag, ...Flag[]] };
+```
+
+A `Figure` can only be made by `traced()` or `flagged()` in `engine/figure.ts`. A traced figure needs at least one source; a flagged one needs at least one flag, and may still carry a value and its sources (a weekend rate is flagged but still computed). `kobo: null` means the value can't be computed at all (for example, no price).
+
+`Source` is one of:
+
+| kind | Fields | Meaning |
+|---|---|---|
+| `tx` | `hash`, `op` | A Stellar transaction and the operation inside it |
+| `cbn` | `date`, `rate` | The CBN NFEM `weightedAvgRate` published for that date |
+| `price` | `source`, `pair`, `interval`, `start`, `close` | A Stellar DEX `trade_aggregations` candle |
+| `peg` | `asset` | A stablecoin valued at its peg (¶9.5(1)) |
+
+`Flag` is a closed list (`FLAGS` in `engine/types.ts`), each with a plain-language reason and what would settle it.
+
+## Line
+
+One operation that matters for tax becomes one line:
+
+```ts
+type Line = {
+  id: string;              // Horizon operation id
+  tx: string;              // transaction hash
+  at: string;              // ISO time the ledger closed
+  kind: LineKind;          // swap, deposit, withdraw, borrow, repay, sent, received, created, unrecognised
+  protocol: string | null; // "Blend", "XOXNO", "Stellar DEX"... from the known-contracts table
+  moves: Move[];           // what left and entered the account (asset, stroops, direction)
+  treatment: "disposal" | "not-taxable" | "unclassified";
+  para: string | null;     // the paragraph of Circular 2026/21 the treatment rests on
+  proceeds: Figure | null; // naira proceeds for a disposal
+  usd: Q | null;           // the exact USD value the proceeds were computed from
+  flags: Flag[];           // flags on the line itself (e.g. "payment-or-own-wallet")
+};
+```
+
+## Statement
+
+```ts
+type Statement = {
+  account: string; year: 2026;
+  lines: Line[];
+  totals: { proceedsKobo: bigint; flagged: number; lines: number };
+  coverage: { from: string; to: string; complete: boolean };
+  readAt: string;          // when the sources were read (not part of the fingerprint)
+  readLedger: number | null; // Horizon's latest ledger when read (not part of the fingerprint)
+  fingerprint: string;     // sha256 hex of the canonical statement (see engine/fingerprint.ts)
+};
+```
+
+## Seal
+
+The seal contract stores, per fingerprint, the ledger sequence and timestamp at which it was sealed. The app shows the transaction hash and the value **read back from the contract**, never the value it sent.
+
+```ts
+type Seal = { fingerprint: string; tx: string; ledger: number; sealedAt: string; contract: string; network: "testnet" };
+```

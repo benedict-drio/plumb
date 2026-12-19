@@ -41,3 +41,36 @@ describe("latestCbnRate", () => {
     expect(latestCbnRate({ not: "a list" })).toBeNull();
   });
 });
+
+import { readFileSync } from "node:fs";
+import { parseCbnSeries, rateForDate } from "./cbn";
+
+// The real NFEM series as published on 2026-12-18 (docs/evidence, E-003).
+const series = parseCbnSeries(JSON.parse(readFileSync(new URL("../docs/evidence/E-003-cbn-nfem-rates-2026-12-18.json", import.meta.url), "utf8")));
+
+describe("the CBN rate for a date (D-003)", () => {
+  it("parses the real series, oldest first", () => {
+    expect(series.length).toBeGreaterThan(400);
+    expect(series[0].date < series[series.length - 1].date).toBe(true);
+  });
+
+  it("uses the day's own rate on a trading day", () => {
+    expect(rateForDate(series, "2026-12-03")).toEqual({ date: "2026-12-03", rate: "1384.5643", exact: true });
+  });
+
+  it("uses Friday's rate for a Saturday disposal, marked inexact", () => {
+    expect(rateForDate(series, "2026-12-05")).toEqual({ date: "2026-12-04", rate: "1385.5655", exact: false });
+    expect(rateForDate(series, "2026-12-06")?.date).toBe("2026-12-04");
+  });
+
+  it("uses the last rate before a public holiday (New Year's Day 2026)", () => {
+    const r = rateForDate(series, "2026-01-01");
+    expect(r?.exact).toBe(false);
+    expect(r?.date).toBe("2025-12-31");
+  });
+
+  it("returns nothing before the series starts, or when the series is stale", () => {
+    expect(rateForDate(series, "2020-01-01")).toBeNull();
+    expect(rateForDate(series, "2027-03-01")).toBeNull();
+  });
+});

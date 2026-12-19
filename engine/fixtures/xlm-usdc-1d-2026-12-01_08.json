@@ -1,0 +1,69 @@
+{
+  "fetched": "2026-12-19",
+  "url": "https://horizon.stellar.org/trade_aggregations?base_asset_type=native&counter_asset_type=credit_alphanum4&counter_asset_code=USDC&counter_asset_issuer=GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN&resolution=86400000&start_time=1796083200000&end_time=1796688000000&order=asc&limit=200",
+  "records": [
+    {
+      "timestamp": "1796083200000",
+      "trade_count": "57197",
+      "close": "0.1235145",
+      "close_r": {
+        "n": "123514478",
+        "d": "1000000000"
+      }
+    },
+    {
+      "timestamp": "1796169600000",
+      "trade_count": "33525",
+      "close": "0.1209075",
+      "close_r": {
+        "n": "52524472",
+        "d": "434418675"
+      }
+    },
+    {
+      "timestamp": "1796256000000",
+      "trade_count": "89907",
+      "close": "0.1166942",
+      "close_r": {
+        "n": "104275942",
+        "d": "893582719"
+      }
+    },
+    {
+      "timestamp": "1796342400000",
+      "trade_count": "92740",
+      "close": "0.1034643",
+      "close_r": {
+        "n": "59543507",
+        "d": "575498110"
+      }
+    },
+    {
+      "timestamp": "1796428800000",
+      "trade_count": "97724",
+      "close": "0.1172740",
+      "close_r": {
+        "n": "117274",
+        "d": "1000000"
+      }
+    },
+    {
+      "timestamp": "1796515200000",
+      "trade_count": "68441",
+      "close": "0.1196465",
+      "close_r": {
+        "n": "239293",
+        "d": "2000000"
+      }
+    },
+    {
+      "timestamp": "1796601600000",
+      "trade_count": "76525",
+      "close": "0.1235155",
+      "close_r": {
+        "n": "184314155",
+        "d": "1492235448"
+      }
+    }
+  ]
+}

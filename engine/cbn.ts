@@ -37,3 +37,43 @@ export function latestCbnRate(rows: unknown): CbnRate | null {
   }
   return best;
 }
+
+/** Every well-formed row, oldest first, one rate per date. */
+export function parseCbnSeries(rows: unknown): CbnRate[] {
+  if (!Array.isArray(rows)) return [];
+  const byDate = new Map<string, string>();
+  for (const row of rows) {
+    if (typeof row !== "object" || row === null) continue;
+    const r = row as Record<string, unknown>;
+    const date = typeof r.ratedate === "string" ? parseCbnDate(r.ratedate) : null;
+    const rate = parseCbnRate(r.weightedAvgRate);
+    if (date && rate) byDate.set(date, rate);
+  }
+  return [...byDate].map(([date, rate]) => ({ date, rate })).sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+export type RateForDate = CbnRate & { exact: boolean };
+
+/**
+ * The CBN rate for `date` (yyyy-mm-dd). With no rate published that day (weekends, holidays), the last
+ * rate published before it, marked `exact: false` so the line is flagged (D-003). Null if the series
+ * has nothing on or before the date, or if the newest rate is more than `maxGapDays` older (a stale
+ * series must not price today's disposals).
+ */
+export function rateForDate(series: CbnRate[], date: string, maxGapDays = 7): RateForDate | null {
+  let lo = 0;
+  let hi = series.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (series[mid].date <= date) {
+      found = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  if (found < 0) return null;
+  const r = series[found];
+  const gap = (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${r.date}T00:00:00Z`)) / 86_400_000;
+  if (gap > maxGapDays) return null;
+  return { ...r, exact: r.date === date };
+}
