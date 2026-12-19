@@ -69,6 +69,8 @@ Verified facts about everything Plumb depends on. Each entry says how it was ver
 - `trade` effects double-count path payments. See the path-payment row above.
 - Horizon's oldest ledger moves forward (E-006). An account older than the window looks like it starts mid-history: rebuild its opening balance backward from the live balance.
 - The CBN API has no rows for weekends or holidays (D-003 sets the rule).
+- Next.js 16 `'use cache: remote'` on Vercel stores entries in the region's Runtime Cache, shared by all instances (E-012); entries are keyed per build, so each deploy starts cold. Item limit 2 MB (Vercel docs); behaviour above it is unverified. The `minutes` cacheLife profile refreshes after 1 minute, so statements use an explicit `{stale: 300, revalidate: 300, expire: 3600}`.
+- Hobby plan: `vercel logs` returns runtime logs for the last 30 minutes only; function-invocation records need Observability Plus.
 - Liquidity-pool shares of Aquarius and Soroswap are Soroban tokens, not SACs, so a deposit shows in `asset_balance_changes` as units leaving with nothing back, and a withdrawal as units arriving with nothing sent. Read the deployed interface with `stellar contract info interface --id <C…> --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015"`.
 - Node 26 runs `engine/*.ts` directly by stripping types, which needs: imports with `.ts` extensions (tsconfig `allowImportingTsExtensions`), no parameter properties or enums (`erasableSyntaxOnly`), and `engine/package.json` `{"type":"module"}` for top-level `await`. Next.js and Vitest accept the `.ts` imports as they are.
 

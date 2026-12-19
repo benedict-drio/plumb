@@ -31,6 +31,7 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | E-009 | 2026-12-19 | A real 2026 statement (a published protocol account) is sealed from the deployed app in 3.9 s; the page and the CLI read back the same seal | [`docs/evidence/E-009-statement-sealed-from-production-2026-12-19.md`](evidence/E-009-statement-sealed-from-production-2026-12-19.md) + raw tx `.json` | d8acd49 |
 | E-010 | 2026-12-19 | A fresh clone recomputes the production statement of the D-010 account (fingerprint `2dfbf5e7…e2cd`, engine 0.2.0) and `--fingerprint` reads its seal back from the testnet contract, exit 0 | [`docs/evidence/E-010-recompute-verifies-seal-2026-12-19.md`](evidence/E-010-recompute-verifies-seal-2026-12-19.md) + raw tx `.json` | 5e69610 |
 | E-011 | 2026-12-19 | Swap routers and pools classified (D-013): on the D-010 account unclassified contract lines 41 → 13, disposals 4 → 13; the first gain from 2026 lots, ₦219.01, checked by hand | [`docs/evidence/E-011-routers-and-pools-2026-12-19.md`](evidence/E-011-routers-and-pools-2026-12-19.md) + before/after CLI output | engine 0.3.0 |
+| E-012 | 2026-12-19 | A statement computed once (9.4 s) is served by 22 other production instances with no second computation; cached reads 1.4–3.0 s | [`docs/evidence/E-012-shared-statement-cache-2026-12-19.md`](evidence/E-012-shared-statement-cache-2026-12-19.md) + raw runtime-log events | 892e96d |
 
 ### E-005 output
 
