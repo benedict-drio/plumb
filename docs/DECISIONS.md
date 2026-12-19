@@ -93,3 +93,9 @@ Append-only. To change a decision, add a new entry that supersedes it.
 - The statement sits in a centred 52rem document column with the header aligned to it.
 **Alternatives:** hang put the figure under the title, so the eye had to hunt for it on a wide screen. Rail made a flagged segment hard to tell apart from its traced neighbours: the claim is per line, so the line must be per line. On a phone all three collapse to the same layout.
 **Consequences:** a line without a figure (not taxable, unclassified) still carries its plumb line to its transaction, so every line on the statement keeps the same trace-or-flag mark.
+
+## D-010 · Public examples use accounts published by organisations · 2026-12-19 · accepted
+**Context:** a seal writes the account's address to a public chain, and the README and demo need a real statement. No consenting individual's account is available.
+**Decision:** public examples use accounts an organisation publishes under its own name (listed in the stellar.expert directory with a domain, and not tagged malicious, unsafe or personal). A private person's account is never shown, sealed or seeded. The first is `GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP`, "XOXNO - Accumulator" (xoxno.com): its 2026 history has swaps, lending deposits, withdrawals, borrows and repayments, and payments, so one statement shows every treatment.
+**Alternatives:** a private holder's account: no consent. Our own account: no 2026 mainnet activity; creating some would be staged.
+**Consequences:** the example is a protocol's account, not a Nigerian taxpayer's; the README says so. Its statement changes as the account trades, so its fingerprint (and seal) is of the statement as read on a given day.

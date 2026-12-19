@@ -25,6 +25,7 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | E-006 | 2026-12-18 | Horizon's history window rolls forward (elder ledger 59,760,721 → 59,761,441 in one evening) | [`docs/evidence/E-006-horizon-rolling-retention-2026-12-18.md`](evidence/E-006-horizon-rolling-retention-2026-12-18.md) | — |
 | E-007 | 2026-12-18 | No NRS approved-aggregator list is published: absent from the circular's 28 pages, from the VA Reporting Framework Regulations 2026 (S.I. 50) and from the NRS tax-guides page | Documents read in full on 2026-12-18: NRS Information Circular 2026/21 and S.I. 50 of 2026 (nrs.gov.ng/taxpayer-services/tax-guides-and-manuals) | — |
 | E-008 | 2026-12-19 | The seal contract (testnet) seals a fingerprint once, through the app's code, and the stored value reads back the same from the app and the CLI | [`docs/evidence/E-008-seal-contract-testnet-2026-12-19.md`](evidence/E-008-seal-contract-testnet-2026-12-19.md) + raw tx `.json` | — |
+| E-009 | 2026-12-19 | A real 2026 statement (a published protocol account) is sealed from the deployed app in 3.9 s; the page and the CLI read back the same seal | [`docs/evidence/E-009-statement-sealed-from-production-2026-12-19.md`](evidence/E-009-statement-sealed-from-production-2026-12-19.md) + raw tx `.json` | d8acd49 |
 
 ### E-005 output
 
