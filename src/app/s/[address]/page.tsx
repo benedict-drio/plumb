@@ -27,7 +27,7 @@ function Problem({ title, message, input }: { title: string; message: string; in
 
 function Reading({ account }: { account: string }) {
   return (
-    <div className="reading mt-10" aria-busy="true">
+    <div className="reading mt-10 min-h-[100svh]" aria-busy="true">
       <h1 className="font-display text-h2">Reading 2026 for {shortAccount(account)}</h1>
       <p className="mt-2 max-w-[48ch] text-text-muted" aria-live="polite">
         Every operation from Horizon, the CBN&rsquo;s rate for each day, and the Stellar DEX&rsquo;s prices. The first read of an account takes up to 20 seconds; after that it&rsquo;s cached.
@@ -87,7 +87,8 @@ export default function Page({ params }: Props) {
   return (
     <main className="mx-auto box-content max-w-doc px-4 py-8 sm:px-8 sm:py-12">
       <SiteHeader />
-      <Suspense fallback={null}>
+      {/* The statement streams in above the footer; holding a screen's height keeps the footer from jumping. */}
+      <Suspense fallback={<div className="min-h-[100svh]" />}>
         <Body params={params} />
       </Suspense>
       <p className="mt-16 max-w-[60ch] text-small text-text-muted">

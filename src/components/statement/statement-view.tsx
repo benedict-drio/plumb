@@ -75,7 +75,7 @@ function lineFlags(l: Line): Flag[] {
 function SourceLink({ s, own }: { s: Source; own?: string }) {
   if (s.kind === "tx")
     return (
-      <a className="src-link" href={`${EXPLORER}/tx/${s.hash}`} rel="noreferrer" target="_blank">
+      <a className="src-link" href={`${EXPLORER}/tx/${s.hash}`} rel="noreferrer" target="_blank" aria-label={`${own && s.op !== own ? "Cost from transaction" : "Transaction"} ${s.hash.slice(0, 10)} on stellar.expert`}>
         {own && s.op !== own ? "cost from tx" : "tx"} {s.hash.slice(0, 10)}…
       </a>
     );

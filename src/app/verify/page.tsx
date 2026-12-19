@@ -87,7 +87,7 @@ async function Result({ searchParams }: { searchParams: Search }) {
 
 function Checking({ account }: { account: string }) {
   return (
-    <div className="mt-10" aria-busy="true">
+    <div className="mt-10 min-h-[60svh]" aria-busy="true">
       <h2 className="font-display text-h2">Recomputing 2026 for {shortAccount(account)}</h2>
       <p className="mt-2 max-w-[48ch] text-text-muted" aria-live="polite">
         Reading the account&rsquo;s history from Horizon and the CBN&rsquo;s rates, then Plumb&rsquo;s seal contract. The first read of an account takes up to 20 seconds.

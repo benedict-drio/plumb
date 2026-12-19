@@ -194,7 +194,7 @@
   .stmt .sum.gains { margin-top: 0.25rem; }
   .line .notes { grid-row: notes; margin-top: 0.5rem; color: var(--color-flagged); display: grid; gap: 0.35rem; max-width: 65ch; }
   .line .flagtags { grid-row: notes; margin-top: 0.35rem; color: var(--color-flagged); }
-  .line .flagtags a { color: var(--color-flagged); text-decoration-color: currentColor; }
+  .line .flagtags a { color: var(--color-flagged); text-decoration-color: currentColor; display: inline-block; padding-block: 0.7rem; margin-block: -0.7rem; } /* a 44 px tap target without spacing the line out */
   .line .notes .settle { color: var(--color-text-muted); }
   .line .src { grid-row: src; margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.9rem; font-family: var(--font-mono); font-size: 0.8125rem; }
   .stmt .src-link, .line .src-link { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 3px; }
