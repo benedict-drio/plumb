@@ -77,7 +77,7 @@ export default function Page({ params }: Props) {
         <Body params={params} />
       </Suspense>
       <p className="mt-16 max-w-[60ch] text-small text-text-muted">
-        {site.thesis} Plumb computes under NRS Information Circular 2026/21; it doesn&rsquo;t advise. Gains and cost basis are in development: this statement shows disposal proceeds. Prices are from the Stellar DEX, pending the NRS approved-aggregator list.
+        {site.thesis} Plumb computes under NRS Information Circular 2026/21; it doesn&rsquo;t advise. Gains are computed by FIFO (¶9.3.3(3)) where the cost of the units given up is known, and flagged where it isn&rsquo;t. Prices are from the Stellar DEX, pending the NRS approved-aggregator list.
       </p>
     </main>
   );

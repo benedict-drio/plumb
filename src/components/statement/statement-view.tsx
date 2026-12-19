@@ -122,7 +122,7 @@ function Value({ l }: { l: Line }) {
   return <p className="value nil">—</p>;
 }
 
-function LineItem({ l, compact = false }: { l: Line; compact?: boolean }) {
+export function LineItem({ l, compact = false }: { l: Line; compact?: boolean }) {
   const flags = lineFlags(l);
   const isFlagged = flags.length > 0;
   const tx: Source = { kind: "tx", hash: l.tx, op: l.id };
@@ -173,27 +173,13 @@ function FlagNote({ flag }: { flag: Flag }) {
   );
 }
 
-export function StatementView({ statement: s, seal }: { statement: Statement; seal?: React.ReactNode }) {
+/** The statement's head: account, total, the sums, and how to read the plumb lines. Shared by the statement and the home page's example. */
+export function StatementHead({ s, label = "2026 statement" }: { s: Statement; label?: string }) {
   const disposals = s.lines.filter((l) => l.treatment === "disposal");
-  const notTaxable = s.lines.filter((l) => l.treatment === "not-taxable");
-  const open = s.lines.filter((l) => l.treatment === "unclassified");
-  // Group the open lines by their first flag, so each reason is said once.
-  const byFlag = new Map<Flag, Line[]>();
-  for (const l of open) {
-    const f = lineFlags(l)[0] ?? "not-yet-classified";
-    byFlag.set(f, [...(byFlag.get(f) ?? []), l]);
-  }
-  // Not-taxable lines that carry flags are grouped by their set of flags, each reason said above its lines.
-  const ntClean = notTaxable.filter((l) => !lineFlags(l).length);
-  const ntFlagged = new Map<string, Line[]>();
-  for (const l of notTaxable.filter((x) => lineFlags(x).length)) {
-    const k = lineFlags(l).join(" ");
-    ntFlagged.set(k, [...(ntFlagged.get(k) ?? []), l]);
-  }
   return (
-    <section className="stmt" aria-label="2026 statement">
+    <>
       <p className="label">
-        2026 statement · <span title={s.account}>{shortAccount(s.account)}</span>
+        {label} · <span title={s.account}>{shortAccount(s.account)}</span>
       </p>
       <p className="total">{naira(s.totals.proceedsKobo)}</p>
       <p className="sum">
@@ -204,12 +190,12 @@ export function StatementView({ statement: s, seal }: { statement: Statement; se
         {disposals.length === 0 ? (
           "No disposals, so no gains."
         ) : s.totals.unknownGains === disposals.length ? (
-          <span className="fl">Gains not computed on any of the {disposals.length} {disposals.length === 1 ? "disposal" : "disposals"}: the cost of the units given up isn&rsquo;t known</span>
+          <span className="fl wrap">Gains not computed on any of the {disposals.length} {disposals.length === 1 ? "disposal" : "disposals"}: the cost of the units given up isn&rsquo;t known</span>
         ) : (
           <>
             Net gain {naira(s.totals.gainsKobo + s.totals.lossesKobo)} on {disposals.length - s.totals.unknownGains} of {disposals.length} {disposals.length === 1 ? "disposal" : "disposals"}
             {s.totals.lossesKobo < 0n ? ` (gains ${naira(s.totals.gainsKobo)}, losses ${naira(-s.totals.lossesKobo)}, netted under ¶9.4)` : ""}
-            {s.totals.unknownGains ? <span className="fl"> · {s.totals.unknownGains} not computed: cost unknown</span> : null}
+            {s.totals.unknownGains ? <span className="fl wrap"> · {s.totals.unknownGains} not computed: cost unknown</span> : null}
           </>
         )}
         {" · "}network fees {amount(s.fees.stroops)} XLM over {s.fees.transactions} transactions{s.fees.failed ? `, ${s.fees.failed} failed` : ""}
@@ -231,6 +217,30 @@ export function StatementView({ statement: s, seal }: { statement: Statement; se
           <span>Stops short: flagged, with the reason</span>
         </div>
       </div>
+    </>
+  );
+}
+
+export function StatementView({ statement: s, seal }: { statement: Statement; seal?: React.ReactNode }) {
+  const disposals = s.lines.filter((l) => l.treatment === "disposal");
+  const notTaxable = s.lines.filter((l) => l.treatment === "not-taxable");
+  const open = s.lines.filter((l) => l.treatment === "unclassified");
+  // Group the open lines by their first flag, so each reason is said once.
+  const byFlag = new Map<Flag, Line[]>();
+  for (const l of open) {
+    const f = lineFlags(l)[0] ?? "not-yet-classified";
+    byFlag.set(f, [...(byFlag.get(f) ?? []), l]);
+  }
+  // Not-taxable lines that carry flags are grouped by their set of flags, each reason said above its lines.
+  const ntClean = notTaxable.filter((l) => !lineFlags(l).length);
+  const ntFlagged = new Map<string, Line[]>();
+  for (const l of notTaxable.filter((x) => lineFlags(x).length)) {
+    const k = lineFlags(l).join(" ");
+    ntFlagged.set(k, [...(ntFlagged.get(k) ?? []), l]);
+  }
+  return (
+    <section className="stmt" aria-label="2026 statement">
+      <StatementHead s={s} />
       {seal}
       {s.lines.length === 0 ? (
         <p className="empty">No operations in 2026 moved this account&rsquo;s assets, so there is nothing to compute.</p>

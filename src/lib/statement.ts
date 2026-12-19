@@ -44,3 +44,22 @@ export async function getStatement(account: string): Promise<StatementResult> {
   else cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
   return result;
 }
+
+/** The public example (D-010): XOXNO's Accumulator, an account XOXNO publishes under its own name. */
+export const EXAMPLE = { account: "GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP", name: "XOXNO Accumulator", publisher: "xoxno.com" } as const;
+
+// The home page's example, cached in the page itself ("use cache"), so the statement is in the first HTML.
+// It is re-read in the background at most hourly; the page says when it was read.
+export async function getExample(): Promise<StatementResult> {
+  "use cache";
+  let result: StatementResult;
+  try {
+    result = { ok: true, statement: await buildStatement(EXAMPLE.account, { cache: responses }) };
+  } catch (e) {
+    if (e instanceof StatementError) result = { ok: false, code: e.code, message: e.message };
+    else result = { ok: false, code: "source-unavailable", message: "Horizon or the CBN didn't answer, so nothing was computed." };
+  }
+  if (!result.ok) cacheLife("seconds");
+  else cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+  return result;
+}
