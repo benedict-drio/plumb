@@ -6,7 +6,7 @@ import { SealPanel, SealPending } from "@/components/statement/seal-panel";
 import { StatementView } from "@/components/statement/statement-view";
 import { shortAccount } from "@/lib/format";
 import site from "@/lib/site.json";
-import { checkAddress, getStatement } from "@/lib/statement";
+import { INSTANCE, checkAddress, getStatement } from "@/lib/statement";
 
 type Props = { params: Promise<{ address: string }> };
 
@@ -38,6 +38,7 @@ function Reading({ account }: { account: string }) {
 
 async function Statement({ account, input }: { account: string; input: string }) {
   const r = await getStatement(account);
+  if (r.ok) console.log(JSON.stringify({ event: "statement-served", account: shortAccount(account), readAt: r.statement.readAt, instance: INSTANCE }));
   if (!r.ok) {
     const titles = { "not-found": "No such account", "too-large": "Too many operations for this build", "source-unavailable": "A source didn’t answer", "invalid-address": "Not a Stellar account" } as const;
     return <Problem title={titles[r.code]} message={r.message} input={input} />;

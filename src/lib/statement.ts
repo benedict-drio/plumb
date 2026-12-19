@@ -8,6 +8,9 @@ import type { Statement } from "../../engine/types";
 // second statement doesn't hit public infrastructure again for five minutes.
 const responses = memoryCache(5 * 60_000);
 
+/** Names this server instance in the logs, so a statement served without being computed can be seen to come from the shared cache. */
+export const INSTANCE = crypto.randomUUID().slice(0, 8);
+
 export type StatementResult =
   | { ok: true; statement: Statement }
   | { ok: false; code: StatementError["code"]; message: string };
@@ -22,8 +25,11 @@ export function checkAddress(input: string): { ok: true; account: string } | { o
 }
 
 // Errors cross the cache boundary as values: a thrown error loses its code in production.
+// "use cache: remote": the computed statement is shared by every server instance (on Vercel, the Runtime
+// Cache of the region), so a cold instance serves it instead of reading the whole year from Horizon again.
 export async function getStatement(account: string): Promise<StatementResult> {
-  "use cache";
+  "use cache: remote";
+  const started = Date.now();
   let result: StatementResult;
   try {
     result = { ok: true, statement: await buildStatement(account, { cache: responses }) };
@@ -31,8 +37,10 @@ export async function getStatement(account: string): Promise<StatementResult> {
     if (e instanceof StatementError) result = { ok: false, code: e.code, message: e.message };
     else result = { ok: false, code: "source-unavailable", message: "Something failed while reading this account. Nothing was computed from partial data; try again in a minute." };
   }
-  // One cacheLife per invocation: a statement keeps for minutes; an unavailable source is retried soon.
+  console.log(JSON.stringify({ event: "statement-computed", account: `${account.slice(0, 5)}…${account.slice(-4)}`, ok: result.ok, ms: Date.now() - started, instance: INSTANCE }));
+  // One cacheLife per invocation. An unavailable source is retried soon. A statement is refreshed in the
+  // background at most every five minutes (Horizon is public infrastructure) and dropped after an hour unused.
   if (!result.ok && result.code === "source-unavailable") cacheLife("seconds");
-  else cacheLife("minutes");
+  else cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
   return result;
 }
