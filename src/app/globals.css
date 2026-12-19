@@ -106,7 +106,7 @@
   .stmt .key svg { width: var(--spacing-drop); height: 1.75rem; overflow: visible; color: var(--color-text); }
   .stmt .example-who { margin-top: 1rem; max-width: 62ch; font-size: var(--text-small); color: var(--color-text-muted); }
   .stmt .example-more { margin-top: 0.5rem; }
-  .stmt .example-link { display: inline-block; padding-block: 0.6rem; text-decoration: underline; text-decoration-color: var(--color-traced); text-underline-offset: 4px; }
+  .stmt .example-link { display: inline-block; padding-block: 0.625rem; text-decoration: underline; text-decoration-color: var(--color-traced); text-underline-offset: 4px; }
   .stmt .empty { margin-top: 2rem; color: var(--color-text-muted); }
   .stmt .foot { margin-top: 1.5rem; font-family: var(--font-mono); font-size: var(--text-label); color: var(--color-text-muted); overflow-wrap: anywhere; }
 
