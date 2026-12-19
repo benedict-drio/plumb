@@ -14,6 +14,7 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | C-6 | CCTP USDC from Arc testnet to a muxed Stellar address: 3 of 3 runs, 9.9 s, 10.5 s, 12.0 s | spike/README.md | E-001 | verified (testnet: the transactions disappear when the testnet resets; captures in spike/evidence/) | 2026-12-18 |
 | C-7 | Statement page: "Sealed on Stellar testnet" with ledger, contract and tx, "Read back from the contract" | site `/s/[address]` seal panel | E-008, E-009 | verified (testnet: captures in docs/evidence/) | 2026-12-19 |
 | C-8 | The D-010 example account's 2026 statement: ₦182,966.77 disposal proceeds from 4 disposals, 206 lines | not yet published (README draft, M2) | E-009 | verified 2026-12-19; changes as the account trades: re-read the day it is published | 2026-12-19 |
+| C-9 | "Anyone can recompute it from the chain with one command": `node engine/cli.ts <address> --verify` (after `pnpm install`) reproduces the fingerprint and reads its seal | not yet published (README draft, M2) | E-010 | verified 2026-12-19 | 2026-12-19 |
 
 ## Proofs
 
@@ -28,6 +29,7 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | E-007 | 2026-12-18 | No NRS approved-aggregator list is published: absent from the circular's 28 pages, from the VA Reporting Framework Regulations 2026 (S.I. 50) and from the NRS tax-guides page | Documents read in full on 2026-12-18: NRS Information Circular 2026/21 and S.I. 50 of 2026 (nrs.gov.ng/taxpayer-services/tax-guides-and-manuals) | — |
 | E-008 | 2026-12-19 | The seal contract (testnet) seals a fingerprint once, through the app's code, and the stored value reads back the same from the app and the CLI | [`docs/evidence/E-008-seal-contract-testnet-2026-12-19.md`](evidence/E-008-seal-contract-testnet-2026-12-19.md) + raw tx `.json` | — |
 | E-009 | 2026-12-19 | A real 2026 statement (a published protocol account) is sealed from the deployed app in 3.9 s; the page and the CLI read back the same seal | [`docs/evidence/E-009-statement-sealed-from-production-2026-12-19.md`](evidence/E-009-statement-sealed-from-production-2026-12-19.md) + raw tx `.json` | d8acd49 |
+| E-010 | 2026-12-19 | A fresh clone recomputes the production statement of the D-010 account (fingerprint `2dfbf5e7…e2cd`, engine 0.2.0) and `--fingerprint` reads its seal back from the testnet contract, exit 0 | [`docs/evidence/E-010-recompute-verifies-seal-2026-12-19.md`](evidence/E-010-recompute-verifies-seal-2026-12-19.md) + raw tx `.json` | 5e69610 |
 
 ### E-005 output
 
