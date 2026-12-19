@@ -75,8 +75,8 @@ function lineFlags(l: Line): Flag[] {
 function SourceLink({ s, own }: { s: Source; own?: string }) {
   if (s.kind === "tx")
     return (
-      <a className="src-link" href={`${EXPLORER}/tx/${s.hash}`} rel="noreferrer" target="_blank" aria-label={`${own && s.op !== own ? "Cost from transaction" : "Transaction"} ${s.hash.slice(0, 10)} on stellar.expert`}>
-        {own && s.op !== own ? "cost from tx" : "tx"} {s.hash.slice(0, 10)}…
+      <a className="src-link" href={`${EXPLORER}/tx/${s.hash}`} rel="noreferrer" target="_blank">
+        {own && s.op !== own ? "cost from tx" : "tx"} {s.hash.slice(0, 10)}…<span className="sr-only"> on stellar.expert</span>
       </a>
     );
   if (s.kind === "cbn")
@@ -359,6 +359,10 @@ export function StatementView({ statement: s, seal, after }: { statement: Statem
     const k = lineFlags(l).join(" ");
     ntFlagged.set(k, [...(ntFlagged.get(k) ?? []), l]);
   }
+  // The ¶10.4 heading covers every set that carries the yield flag, so those sets go last, under it once.
+  const yields = (k: string) => k.split(" ").includes("defi-yield-not-separated");
+  const ntSets = [...ntFlagged].sort(([a], [b]) => Number(yields(a)) - Number(yields(b)));
+  const firstYield = ntSets.findIndex(([k]) => yields(k));
   // Flags on disposals are said once above the list; each line names its flags and links to the reason.
   const dispFlags = [...new Set(disposals.flatMap(lineFlags))];
   const traced = s.lines.length - s.totals.flagged;
@@ -429,9 +433,9 @@ export function StatementView({ statement: s, seal, after }: { statement: Statem
               <LineItem key={l.id} l={l} compact />
             ))}
           </ol>
-          {[...ntFlagged].map(([k, ls]) => (
+          {ntSets.map(([k, ls], i) => (
             <div key={k}>
-              {k.split(" ").includes("defi-yield-not-separated") ? <h3 className="subgroup">Not taxable, except any interest in them (¶10.4)</h3> : null}
+              {i === firstYield ? <h3 className="subgroup">Not taxable, except any interest in them (¶10.4)</h3> : null}
               {(k.split(" ") as Flag[]).map((f) => (
                 <FlagNote key={f} flag={f} />
               ))}

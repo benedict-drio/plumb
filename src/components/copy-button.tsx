@@ -15,7 +15,6 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     <button
       type="button"
       className="copy-btn"
-      aria-label={`Copy ${label}`}
       disabled={!ready}
       aria-hidden={!ready || undefined}
       tabIndex={ready ? undefined : -1}
@@ -30,7 +29,17 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
         setTimeout(() => setDone(null), 2000);
       }}
     >
-      <span aria-live="polite">{done === "copied" ? "Copied" : done === "failed" ? "Select it instead" : "Copy"}</span>
+      {/* The name starts with the visible word, so a voice-control user can say what they see. */}
+      <span aria-live="polite">
+        {done === "failed" ? (
+          "Select it instead"
+        ) : (
+          <>
+            {done === "copied" ? "Copied" : "Copy"}
+            <span className="sr-only"> the {label}</span>
+          </>
+        )}
+      </span>
     </button>
   );
 }
