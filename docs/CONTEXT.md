@@ -46,7 +46,9 @@ Verified facts about everything Plumb depends on. Each entry says how it was ver
 | BLND token (SAC) | `CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY` | same | — |
 | Comet v1.1 BLND:USDC pool (listed with Blend v2.1) | `CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE` | same | seen in real transfers, 2026-12-19 |
 | Blend pools seen live | `CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD`, `CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO`, `CDCH7NSM5PPOF25Z2OGEJ35LZDYIGXM7NNCI57IVAIW5GHKRZEGBQO5R` | backstop events | events `supply`, `withdraw`, `borrow`, `repay`, `flash_loan`, `new_auction`, `fill_auction`, `claim`… |
-| Soroswap router / factory | `CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH` / `CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2` | github.com/soroswap/core `public/mainnet.contracts.json` | router emits `SoroswapRouter/swap`; pairs emit `SoroswapPair/{deposit,withdraw,swap,sync}` with a `to` address |
+| Soroswap router / factory | `CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH` / `CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2` | github.com/soroswap/core `public/mainnet.contracts.json` | router emits `SoroswapRouter/swap`; pairs emit `SoroswapPair/{deposit,withdraw,swap,sync}` with a `to` address. Deployed interface (2026-12-19): `add_liquidity`, `remove_liquidity`, `swap_exact_tokens_for_tokens`, `swap_tokens_for_exact_tokens`, each with a `to` that may be another account |
+| Aquarius Router | `CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK` | stellar.expert directory "Aquarius Router" (aqua.network) | deployed interface (2026-12-19): `swap`, `swap_chained`, `swap_chained_strict_receive`, `swap_split` (one `user` pays and receives), `deposit`, `withdraw`, `claim` (rewards). Pools are separate contracts, many unnamed in the directory |
+| XOXNO Swap Aggregator | `CCVENFSVCBYDHVOACFZXMNNYVOZ3LKXPZYU5LUI4N7KTXOKRVYD7F3TR` | stellar.expert directory "XOXNO - Swap Aggregator" | `execute_strategy(sender, total_in, swap_xdr: Bytes)`: the route is opaque bytes; it swaps through Aquarius, Soroswap and Phoenix pools and also zaps into and out of pools (2026-12-19) |
 
 ## Tax rules (NRS Information Circular 2026/21, 31 July 2026, read in full 2026-12-18)
 
@@ -67,6 +69,7 @@ Verified facts about everything Plumb depends on. Each entry says how it was ver
 - `trade` effects double-count path payments. See the path-payment row above.
 - Horizon's oldest ledger moves forward (E-006). An account older than the window looks like it starts mid-history: rebuild its opening balance backward from the live balance.
 - The CBN API has no rows for weekends or holidays (D-003 sets the rule).
+- Liquidity-pool shares of Aquarius and Soroswap are Soroban tokens, not SACs, so a deposit shows in `asset_balance_changes` as units leaving with nothing back, and a withdrawal as units arriving with nothing sent. Read the deployed interface with `stellar contract info interface --id <C…> --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015"`.
 - Node 26 runs `engine/*.ts` directly by stripping types, which needs: imports with `.ts` extensions (tsconfig `allowImportingTsExtensions`), no parameter properties or enums (`erasableSyntaxOnly`), and `engine/package.json` `{"type":"module"}` for top-level `await`. Next.js and Vitest accept the `.ts` imports as they are.
 
 ## Seal (testnet), verified 2026-12-19

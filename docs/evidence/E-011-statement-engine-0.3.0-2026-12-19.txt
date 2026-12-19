@@ -1,0 +1,87 @@
+Plumb 0.3.0 · 2026 statement
+Account GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP
+Read 2026-12-19T09:18:04.872Z · Horizon ledger 66076100 · history complete
+
+Disposal proceeds  NGN 736,809.85  (13 disposals)
+Net gain           NGN 219.01  (computed on 2 of 13)
+Network fees       990.3054074 XLM over 264 transactions (4 failed)
+Lines              209, 172 flagged
+
+Disposals
+2026-08-28  10 XLM -> 1.781589 USDC  [para 9.1.2(b)]
+    proceeds NGN 2,382.50 · gain not computed
+    flagged: cost-basis-unknown
+    tx ee7ef1427de70298f59cf4798de314e7ec06a9e1955012a411fd9b2a5a316e1a
+2026-08-29  1,109.5816949 XLM -> 198.1946964 USDC  [para 9.1.2(b)]
+    proceeds NGN 265,043.25 · gain not computed
+    flagged: no-cbn-rate-that-day, cost-basis-unknown
+    tx a5832a86c9ca508db9a7bbf747140c4aa393cf75a025a74528fa2d03a2edc047
+2026-08-29  100 XLM -> 52,092.3099659 AQUA  [para 9.1.2(b)]
+    proceeds not valued · gain not computed
+    flagged: no-price, cost-basis-unknown
+    tx 8985ddce09c42a6cdd8ac95c372a31858767496af21b11bc5253e597da654b40
+2026-08-29  50 XLM -> 52.5427157 CETES  [para 9.1.2(b)]
+    proceeds not valued · gain not computed
+    flagged: no-price, cost-basis-unknown
+    tx 4322ff27a295fafc1eda9e5ca4597322f4522c689a33a861045fac4202959efb
+2026-08-29  5 USDC -> 72.2660491 CETES  [para 9.5(1)]
+    proceeds NGN 6,686.44 · gain NGN 0.00
+    flagged: no-cbn-rate-that-day
+    tx 910b6f9168d8ac37314bc12a6fd5be530b82018c0c53d8840736c03cb00f1c48
+2026-08-29  103.8866425 USDC -> 582.912356 XLM  [para 9.5(1)]
+    proceeds NGN 138,926.29 · gain not computed
+    flagged: no-cbn-rate-that-day, cost-basis-unknown
+    tx 1842df50f5d1cae4de2c9b6e0cce3b00f9562ed88a0c69aa64b279156c3fe9dd
+2026-11-19  83.9202131 SUSDE -> 104.8513319 USDE  [para 9.1.2(b)]
+    proceeds not valued · gain not computed
+    flagged: no-price, cost-basis-unknown
+    tx dd98568282dcc1fff005aa6e0cdd91dd53b749c023d6f9f2c6f8eeb750d8c1b0
+2026-11-19  20 USDT0 -> 148.2236555 XLM  [para 9.1.2(b)]
+    proceeds NGN 27,060.64 · gain not computed
+    flagged: cost-basis-unknown
+    tx d3fd73f66db60ec490592d6202beee805e2c987604e8a623f2212e5e5f31dc41
+2026-12-01  100.0614596 USDT0 -> 100 USDC  [para 9.1.2(b)]
+    proceeds NGN 138,054.96 · gain not computed
+    flagged: cost-basis-unknown
+    tx 30ce85d7ccea7eedd9ca1a8fd92ca96ec9b230933a9ebf6b897d9b9f888fbdf4
+2026-12-01  30.0184451 USDT0 -> 30 USDC  [para 9.1.2(b)]
+    proceeds NGN 41,416.49 · gain not computed
+    flagged: cost-basis-unknown
+    tx 84cb32c543b3b943da569a97b3ed5e928510178d16ca6b41fcefe15bd909cc51
+2026-12-02  74.0001409 USDT0 -> 600 XLM  [para 9.1.2(b)]
+    proceeds NGN 100,259.44 · gain not computed
+    flagged: cost-basis-unknown
+    tx be5eb95e5a07b36cb7b64ae8fb827674b87ceb1308132a2d904c57d2875fcb90
+2026-12-02  4,825.9199544 USDT0 -> 4,819.1285556 PYUSD  [para 9.1.2(b)]
+    proceeds not valued · gain not computed
+    flagged: no-price, cost-basis-unknown
+    tx 98a9f682755220b8d1516b0ffd8734e9e7bf4c1c741144b0020773ded33964c7
+2026-12-07  99.9 XLM -> 12.2364862 USDC  [para 9.1.2(b)]
+    proceeds NGN 16,979.84 · gain NGN 219.01
+    tx 3ff0c83f075ec7df78c581aa4e1537bf5dbec3c31727a2ab184c80f0b1c3431d
+
+Flags (lines)
+115  receipt-unclassified: Received from another account: a purchase, a gift,
+        income or your own wallet. Each has a different cost base.
+19  pool-share-unrecorded: Units went into or came out of a liquidity pool for a
+        pool share, a Soroban token Horizon doesn't record. The circular doesn't
+        name pools: this reads the share as a ¶10.2 receipt token, though a pool
+        rebalances between its assets, and any swap the route made on the way
+        isn't separated.
+11  cost-basis-unknown: Some of the units given up were held before 2026 or
+        received without a classification, so their dollar cost isn't known and
+        the gain isn't computed.
+8  payment-or-own-wallet: Sent to another account. If it's your own wallet it
+        isn't a disposal (¶7.2.2); if it paid someone, it is.
+8  unrecognised-contract: A Soroban contract Plumb doesn't know yet moved these
+        funds, so the movement is listed but not classified.
+8  defi-yield-not-separated: A withdrawal can include interest earned, which is
+        income on receipt (¶10.4). It isn't separated from the deposit yet.
+5  not-yet-classified: This kind of operation isn't classified by the engine
+        yet.
+4  no-price: This asset had no trades on the Stellar DEX that day, so it has no
+        dollar value here.
+3  no-cbn-rate-that-day: The CBN published no rate for this date (a weekend or
+        holiday), so the last rate before it is used.
+
+Fingerprint 724d84f7e7c2c172f09b20c3745766a41e45933a24a122b7ad230ddebc5be448

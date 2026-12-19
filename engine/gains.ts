@@ -21,7 +21,7 @@ function eventsFor(l: Line, market: Market): LotEvent[] {
   const outs = l.moves.filter((m) => m.dir === "out");
   const ins = l.moves.filter((m) => m.dir === "in");
   const ref = l.id;
-  const key = l.protocol ?? "protocol";
+  const key = l.position ?? l.protocol ?? "protocol";
   switch (l.kind) {
     case "swap": {
       // Legs inside a protocol position (XOXNO repay_debt_with_collateral) dispose and acquire there.

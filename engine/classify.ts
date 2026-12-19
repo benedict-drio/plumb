@@ -1,6 +1,6 @@
 // Horizon operation records -> statement lines (unvalued). Pure: no network.
 import { Address, scValToNative, xdr } from "@stellar/stellar-sdk/base";
-import { BLEND_REQUEST, KNOWN_CONTRACTS } from "./protocols.ts";
+import { BLEND_REQUEST, KNOWN_CONTRACTS, ROUTER_FNS } from "./protocols.ts";
 import type { Asset, Flag, Line, LineKind, Move } from "./types.ts";
 
 export type HorizonOp = Record<string, unknown> & { id: string; type: string; created_at: string; transaction_hash: string };
@@ -115,8 +115,60 @@ function classifyInvoke(op: HorizonOp, acct: string): Line | null {
     return line(op, "unrecognised", mine, "XOXNO", ["not-yet-classified"]);
   }
 
+  const expect = known && call ? ROUTER_FNS[known.role]?.[call.fn] : undefined;
+  if (known && call && expect) return routed(op, acct, cs, call.contract, expect, known.protocol);
+
   if (!mine.length) return null;
   return line(op, "unrecognised", mine, known?.protocol ?? null, [known ? "not-yet-classified" : "unrecognised-contract"]);
+}
+
+const isAccount = (a: string) => a.startsWith("G") || a.startsWith("M");
+
+/**
+ * A call to a swap router or aggregator, read from the account's own balance changes, netted per asset
+ * (a route can hand back part of what it took).
+ * - one asset out and another in: a swap, a disposal (¶9.1.2(b));
+ * - only out, nothing back in Horizon's record: a deposit into a liquidity pool for a pool share, a Soroban
+ *   token Horizon doesn't record (¶10.2(1), flagged `pool-share-unrecorded`);
+ * - only in, nothing sent: a withdrawal from a pool (¶10.2(1), flagged as above and for yield).
+ * Any other shape, or one the function doesn't allow (a swap paid to another address), is listed and
+ * flagged, never guessed.
+ */
+function routed(op: HorizonOp, acct: string, cs: Change[], router: string, expect: "swap" | "deposit" | "withdraw" | "route", protocol: string): Line | null {
+  const net = new Map<string, { asset: Asset; stroops: bigint }>();
+  let sent = 0;
+  let got = 0;
+  for (const c of cs) {
+    const d = c.from === acct ? -c.stroops : c.to === acct ? c.stroops : 0n;
+    if (d === 0n) continue;
+    if (d < 0n) sent++;
+    else got++;
+    const k = `${c.asset.code}:${c.asset.issuer ?? ""}`;
+    const e = net.get(k) ?? { asset: c.asset, stroops: 0n };
+    e.stroops += d;
+    net.set(k, e);
+  }
+  if (!sent && !got) return null;
+  const outs = [...net.values()].filter((e) => e.stroops < 0n).map((e) => out(e.asset, -e.stroops));
+  const ins = [...net.values()].filter((e) => e.stroops > 0n).map((e) => inn(e.asset, e.stroops));
+  const moves = [...outs, ...ins];
+  // Paid onward to another account: a payment, not a swap or a deposit of this account's.
+  const onward = cs.some((c) => (c.from === acct || c.from === router) && c.to !== acct && isAccount(c.to));
+
+  const swap = outs.length === 1 && ins.length === 1 && !onward;
+  if (swap && (expect === "swap" || expect === "route")) return line(op, "swap", moves, protocol);
+
+  if ((expect === "deposit" || expect === "route") && outs.length && !got && !onward) {
+    // The pool is the last contract the account's units were paid into.
+    const pool = [...cs].reverse().find((c) => (c.from === acct || c.from === router) && c.to !== router && !isAccount(c.to))?.to;
+    if (pool) return { ...line(op, "deposit", moves, protocol, ["pool-share-unrecorded"]), position: pool };
+  }
+  if ((expect === "withdraw" || expect === "route") && ins.length && !sent) {
+    // The pool is the first contract that paid units out towards the account.
+    const pool = cs.find((c) => (c.to === acct || c.to === router) && c.from !== router && c.from !== "" && !isAccount(c.from))?.from;
+    if (pool) return { ...line(op, "withdraw", moves, protocol, ["pool-share-unrecorded", "defi-yield-not-separated"]), position: pool };
+  }
+  return line(op, "unrecognised", moves, protocol, ["not-yet-classified"]);
 }
 
 const IGNORED = new Set(["change_trust", "set_options", "bump_sequence", "manage_data", "allow_trust", "set_trust_line_flags", "begin_sponsoring_future_reserves", "end_sponsoring_future_reserves", "revoke_sponsorship", "extend_footprint_ttl", "restore_footprint", "inflation"]);

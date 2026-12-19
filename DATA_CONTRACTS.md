@@ -43,7 +43,8 @@ type Line = {
   tx: string;              // transaction hash
   at: string;              // ISO time the ledger closed
   kind: LineKind;          // swap, deposit, withdraw, borrow, repay, sent, received, created, unrecognised
-  protocol: string | null; // "Blend", "XOXNO", "Stellar DEX"... from the known-contracts table
+  protocol: string | null; // "Blend", "XOXNO", "XOXNO Swap", "Aquarius", "Soroswap", "Stellar DEX"... from the known-contracts table
+  position?: string;       // the pool contract a deposit went into or a withdrawal came out of; holdings are parked under it (else under protocol)
   moves: Move[];           // what left and entered (asset, stroops, direction; where: "position" = inside a protocol position, not the wallet)
   treatment: "disposal" | "not-taxable" | "unclassified";
   para: string | null;     // the paragraph of Circular 2026/21 the treatment rests on
@@ -57,13 +58,15 @@ type Line = {
 
 A gain's sources are the disposal's own (transaction, price or peg, CBN rate) plus the transactions the units given up came from. Its flags add `cost-basis-unknown` (units held before 2026, or received without a classification) or `holdings-unreconciled` (the asset's balance moved in ways the statement doesn't classify, so FIFO can't match units to their cost).
 
+Swap routers (Aquarius Router, Soroswap Router, XOXNO Swap's `execute_strategy`) are read from the account's own balance changes, netted per asset: one asset out and another in is a swap (¶9.1.2(b)); only out, nothing back, is a deposit into the pool its units were last paid into; only in, nothing sent, is a withdrawal from the pool that paid first. Pool deposits and withdrawals carry `pool-share-unrecorded` (D-013). Any other shape, or a router function not on the list in `engine/protocols.ts`, is flagged `not-yet-classified`.
+
 How holdings are rebuilt: the balances at the year's start are the live balances minus every Horizon effect since then, plus every fee paid since then (the rule E-002 proved). The year's lines and fees are then replayed through FIFO lots (`engine/lots.ts`), and each asset's replayed holdings must equal its live balance, or its gains are flagged.
 
 ## Statement
 
 ```ts
 type Statement = {
-  engine: string;          // the engine version that computed it ("0.2.0"); part of the fingerprint (D-012)
+  engine: string;          // the engine version that computed it ("0.3.0"); part of the fingerprint (D-012)
   account: string; year: 2026;
   lines: Line[];
   totals: { proceedsKobo: bigint; gainsKobo: bigint; lossesKobo: bigint; unknownGains: number; flagged: number; lines: number };

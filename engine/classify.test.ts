@@ -12,6 +12,13 @@ const OTHER = Keypair.random().publicKey();
 const BLEND_POOL = "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO";
 const XOXNO = { controller: "CAUCMIN5KSXEVZ7NMXR3LZATGD5EFIEUI5XWTFLYRO2R5OTXI22WE5JX", pool: "CBXRNDQMAJFG4VUKMKFEMFS75UUXE2SPSNV4LEEFCSNBCN66PYRWBKXO", agg: "CCVENFSVCBYDHVOACFZXMNNYVOZ3LKXPZYU5LUI4N7KTXOKRVYD7F3TR" };
 const UNKNOWN = "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE";
+// Routers from engine/protocols.ts; the pools are real Aquarius pool contracts seen in those routes, unlisted in the engine.
+const AQUARIUS = "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK";
+const SOROSWAP = "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH";
+const POOL_A = "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV";
+const POOL_B = "CDBO7EYIJEORR5OFQ6S7CD53GLJXSQIKKABDIXDPGYRCINOXDHK35NJQ";
+const aqua = { asset_type: "credit_alphanum4", asset_code: "AQUA", asset_issuer: "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA" };
+const usdt0 = { asset_type: "credit_alphanum12", asset_code: "USDT0", asset_issuer: "GISSUER" };
 const usdc = { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: USDC_ISSUER };
 const xlm = { asset_type: "native" };
 
@@ -78,6 +85,71 @@ describe("classifying operations", () => {
       ],
     });
     expect(l!.moves[2].where).toBeUndefined();
+  });
+
+  it("nets a routed swap: one asset given up, another received, part of the input handed back (¶9.1.2(b))", () => {
+    // Shape of a real XOXNO Swap execute_strategy, 2026-12-01: the route returned 0.5028215 USDT0 it didn't use.
+    const l = classify(
+      op("invoke_host_function", "2026-12-01T18:47:11Z", {
+        parameters: params(XOXNO.agg, "execute_strategy", me, nativeToScVal(1_005_642_811n, { type: "i128" }), nativeToScVal(Buffer.from([0]))),
+        asset_balance_changes: [
+          transfer(usdt0, ME, XOXNO.agg, "100.5642811"),
+          transfer(usdt0, XOXNO.agg, POOL_B, "100.0614596"),
+          transfer(usdc, POOL_B, XOXNO.agg, "100.0000000"),
+          transfer(usdt0, XOXNO.agg, ME, "0.5028215"),
+          transfer(usdc, XOXNO.agg, ME, "100.0000000"),
+        ],
+      }),
+      ME,
+    );
+    expect(l).toMatchObject({ kind: "swap", treatment: "disposal", para: "9.1.2(b)", protocol: "XOXNO Swap", flags: [], moves: [{ dir: "out", stroops: 1_000_614_596n }, { dir: "in", stroops: 1_000_000_000n }] });
+  });
+
+  it("reads units paid into a pool with nothing back as a pool deposit (¶10.2(1)), flagged, keyed to that pool", () => {
+    // Shape of a real zap into an Aquarius pool through XOXNO Swap, 2026-08-29: half swapped to AQUA, both deposited.
+    const l = classify(
+      op("invoke_host_function", "2026-08-29T02:34:32Z", {
+        parameters: params(XOXNO.agg, "execute_strategy", me),
+        asset_balance_changes: [
+          transfer(xlm, ME, XOXNO.agg, "10.0000000"),
+          transfer(xlm, XOXNO.agg, POOL_A, "5.0075083"),
+          transfer(aqua, POOL_A, XOXNO.agg, "2607.1716731"),
+          transfer(xlm, XOXNO.agg, POOL_A, "4.9924917"),
+          transfer(aqua, XOXNO.agg, POOL_A, "2607.1716731"),
+          transfer(xlm, POOL_A, XOXNO.agg, "0.0000001"),
+        ],
+      }),
+      ME,
+    );
+    expect(l).toMatchObject({ kind: "deposit", treatment: "not-taxable", para: "10.2(1)", position: POOL_A, flags: ["pool-share-unrecorded"], moves: [{ dir: "out", stroops: 100_000_000n }] });
+  });
+
+  it("reads an Aquarius router withdrawal as leaving that pool, flagged for the share and for yield", () => {
+    const l = classify(op("invoke_host_function", "2026-12-02T05:35:38Z", { parameters: params(AQUARIUS, "withdraw", me), asset_balance_changes: [transfer(usdc, POOL_A, ME, "21.1379856")] }), ME);
+    expect(l).toMatchObject({ kind: "withdraw", protocol: "Aquarius", position: POOL_A, flags: ["pool-share-unrecorded", "defi-yield-not-separated"] });
+  });
+
+  it("does not read rewards claimed from Aquarius as a withdrawal (income, ¶9.5(4))", () => {
+    const l = classify(op("invoke_host_function", "2026-12-02T05:35:38Z", { parameters: params(AQUARIUS, "claim", me), asset_balance_changes: [transfer(aqua, AQUARIUS, ME, "12.0000000")] }), ME);
+    expect(l).toMatchObject({ kind: "unrecognised", protocol: "Aquarius", flags: ["not-yet-classified"] });
+  });
+
+  it("does not read a Soroswap swap paid to another account as this account's swap or deposit", () => {
+    const pay = op("invoke_host_function", "2026-07-01T00:00:00Z", {
+      parameters: params(SOROSWAP, "swap_exact_tokens_for_tokens", me),
+      asset_balance_changes: [transfer(xlm, ME, POOL_B, "100.0000000"), transfer(usdc, POOL_B, OTHER, "17.0000000")],
+    });
+    expect(classify(pay, ME)).toMatchObject({ kind: "unrecognised", protocol: "Soroswap", flags: ["not-yet-classified"] });
+    const swap = op("invoke_host_function", "2026-07-01T00:00:00Z", {
+      parameters: params(SOROSWAP, "swap_exact_tokens_for_tokens", me),
+      asset_balance_changes: [transfer(xlm, ME, POOL_B, "100.0000000"), transfer(usdc, POOL_B, ME, "17.0000000")],
+    });
+    expect(classify(swap, ME)).toMatchObject({ kind: "swap", protocol: "Soroswap", para: "9.1.2(b)" });
+  });
+
+  it("does not read a router's swap function as a deposit when nothing came back", () => {
+    const l = classify(op("invoke_host_function", "2026-07-01T00:00:00Z", { parameters: params(AQUARIUS, "swap_chained", me), asset_balance_changes: [transfer(xlm, ME, POOL_A, "1")] }), ME);
+    expect(l).toMatchObject({ kind: "unrecognised", flags: ["not-yet-classified"] });
   });
 
   it("reads a mint to the account as a receipt it can't classify (not as nothing)", () => {

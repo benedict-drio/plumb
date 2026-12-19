@@ -14,7 +14,7 @@ import { valueLine, type Market } from "./value.ts";
  * The engine's version, part of every fingerprint: a statement can only be reproduced by the engine that
  * computed it. Bumped whenever the same history would produce a different statement.
  */
-export const ENGINE_VERSION = "0.2.0";
+export const ENGINE_VERSION = "0.3.0";
 export const HORIZON = "https://horizon.stellar.org";
 export const CBN_NFEM = "https://www.cbn.gov.ng/api/GetAllNFEM_Rates";
 // The tax year in Nigerian time: 2026-01-01 00:00 WAT to 2027-01-01 00:00 WAT.

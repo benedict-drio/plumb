@@ -35,6 +35,22 @@ describe("gains from lines", () => {
     expect(g.unreconciled).toEqual([]); // 5 XLM in the wallet, as live says: the other 495 repaid the debt
   });
 
+  it("keys pool deposits by pool: units come back at cost only from the pool they went into", () => {
+    const lines = [
+      ln("swap", [mv(USDC, 10, "out"), mv(XLM, 100, "in")], { usd: q(10n), proceeds: { kind: "traced", kobo: 1_500_000n, sources: [cbn] } }),
+      ln("deposit", [mv(XLM, 60, "out")], { protocol: "XOXNO Swap", position: "CPOOLA" }),
+      ln("deposit", [mv(XLM, 40, "out")], { protocol: "XOXNO Swap", position: "CPOOLB" }),
+      ln("withdraw", [mv(XLM, 50, "in")], { protocol: "Aquarius", position: "CPOOLA" }),
+      ln("swap", [mv(XLM, 50, "out"), mv(USDC, 6, "in")], { usd: q(6n), proceeds: { kind: "traced", kobo: 900_000n, sources: [cbn] } }),
+    ];
+    const live = new Map([["XLM", 0n], [U, 6n * 10_000_000n]]);
+    const g = computeGains(lines, [], new Map([[U, 10n * 10_000_000n]]), live, market);
+    // The opening 10 USDC has no known cost, so the first swap's gain isn't computed; the 100 XLM cost $10.
+    // 50 XLM back from pool A at $0.10 each: sold for $6, a $1 gain at ₦1,500 = ₦1,500.
+    expect(g.lines[4].gain).toMatchObject({ kind: "traced", kobo: 150_000n });
+    expect(g.unreconciled).toEqual([]);
+  });
+
   it("computes the gain on units acquired in the year, after the network fee has taken its share of XLM", () => {
     const lines = [
       ln("swap", [mv(USDC, 10, "out"), mv(XLM, 100, "in")], { usd: q(10n), proceeds: { kind: "traced", kobo: 1_500_000n, sources: [cbn] } }),

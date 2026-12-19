@@ -119,3 +119,14 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** every statement carries `engine` (now `0.2.0`), and it is part of the fingerprinted body. The version is bumped whenever a rule changes what a statement says. To check an older seal, recompute with the engine at that version's commit.
 **Alternatives:** leave the version out: a recompute by a newer engine would fail to match with no way to tell a changed statement from a changed engine.
 **Consequences:** seals made before this version (E-009, fingerprint `9994c62b…`) were computed by the engine at commit `9247689`, which had no version field; the current engine can't reproduce them (not yet checked: whether that commit still reproduces them, since the account has traded since). The CLI says a mismatch may mean another engine version computed the statement.
+
+## D-013 · Swap routers and liquidity pools · 2026-12-19 · accepted
+**Context:** on the D-010 account, 41 lines were contract calls the engine couldn't classify, 28 of them through XOXNO's Swap Aggregator and the Aquarius Router. The aggregator's route is opaque bytes; pool shares are Soroban tokens Horizon doesn't record; the circular has no paragraph on liquidity pools.
+**Decision:**
+- **Routers are listed, with their functions.** Aquarius Router, Soroswap Router and XOXNO Swap's `execute_strategy` are classified, each function by name from the deployed contract's own interface. Anything else (Aquarius `claim` pays rewards, income under ¶9.5(4)) stays flagged.
+- **Read from the account's own balance changes, netted per asset.** One asset out and another in: a swap, a disposal (¶9.1.2(b)). A route that hands back part of its input is netted.
+- **A pool deposit** (units out, nothing back) and **withdrawal** (units in, nothing sent) are read as a ¶10.2(1) receipt-token deposit and withdrawal, and flagged `pool-share-unrecorded`: the share isn't recorded by Horizon, the circular doesn't name pools, a pool rebalances between its assets (so ¶10.2(1)(a) may not hold), and a zap's internal swap isn't separated.
+- **Positions are keyed by pool contract**, so units come back at cost only from the pool they went into.
+- Units paid onward to another account, or a shape the function doesn't allow, are not guessed.
+**Alternatives:** treating a pool deposit as a disposal of the units given up: no paragraph supports it either, and it would put a naira figure on a reading; the flag says the reading is open instead. Keying positions by protocol: mixes pools, and through the aggregator the protocol isn't the pool's.
+**Consequences:** engine 0.3.0 (D-012). On the D-010 account (2026-12-19) unclassified contract lines fall from 41 to 13, disposals rise from 4 to 13, and the first gain computed from 2026 lots is ₦219.01 (E-011). Pool deposits and withdrawals carry a flag until an adviser confirms the reading and shares are read from the pool contracts.

@@ -1,0 +1,53 @@
+Plumb 0.2.0 · 2026 statement · GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP
+Read 2026-12-19T08:59:35.506Z · Horizon ledger 66075878 · history complete
+
+Disposal proceeds  NGN 182,966.77  (4 disposals)
+Net gain           NGN 0.00  (computed on 0 of 4)
+Network fees       990.3054074 XLM over 264 transactions (4 failed)
+Lines              209, 173 flagged
+
+Disposals
+2026-08-29  103.8866425 USDC -> 582.912356 XLM  [para 9.5(1)]
+    proceeds NGN 138,926.29 · gain not computed
+    flagged: no-cbn-rate-that-day, cost-basis-unknown
+    tx 1842df50f5d1cae4de2c9b6e0cce3b00f9562ed88a0c69aa64b279156c3fe9dd
+2026-11-19  83.9202131 SUSDE -> 104.8513319 USDE  [para 9.1.2(b)]
+    proceeds not valued · gain not computed
+    flagged: no-price, cost-basis-unknown
+    tx dd98568282dcc1fff005aa6e0cdd91dd53b749c023d6f9f2c6f8eeb750d8c1b0
+2026-11-19  20 USDT0 -> 148.2236555 XLM  [para 9.1.2(b)]
+    proceeds NGN 27,060.64 · gain not computed
+    flagged: cost-basis-unknown
+    tx d3fd73f66db60ec490592d6202beee805e2c987604e8a623f2212e5e5f31dc41
+2026-12-07  99.9 XLM -> 12.2364862 USDC  [para 9.1.2(b)]
+    proceeds NGN 16,979.84 · gain not computed
+    flagged: cost-basis-unknown
+    tx 3ff0c83f075ec7df78c581aa4e1537bf5dbec3c31727a2ab184c80f0b1c3431d
+
+Flags (lines)
+115  receipt-unclassified: Received from another account: a purchase, a gift,
+        income or your own wallet. Each has a different cost base.
+32  not-yet-classified: This kind of operation isn't classified by the engine
+        yet.
+9  unrecognised-contract: A Soroban contract Plumb doesn't know yet moved these
+        funds, so the movement is listed but not classified.
+8  payment-or-own-wallet: Sent to another account. If it's your own wallet it
+        isn't a disposal (¶7.2.2); if it paid someone, it is.
+5  defi-yield-not-separated: A withdrawal can include interest earned, which is
+        income on receipt (¶10.4). It isn't separated from the deposit yet.
+4  cost-basis-unknown: Some of the units given up were held before 2026 or
+        received without a classification, so their dollar cost isn't known and
+        the gain isn't computed.
+1  no-cbn-rate-that-day: The CBN published no rate for this date (a weekend or
+        holiday), so the last rate before it is used.
+1  no-price: This asset had no trades on the Stellar DEX that day, so it has no
+        dollar value here.
+
+Fingerprint 2dfbf5e7424744ec1e3a976511be465c28575a5b6dbe6685ac45e7f752e1e2cd
+
+The fingerprint you were handed (9994c62b35241e9d…) is not what this recompute
+gives (2dfbf5e7424744ec…). Either the statement was changed, the account has
+moved since it was computed, or another engine version computed it.
+Sealed on Stellar testnet: ledger 6329187, 2026-12-19T08:39:50.000Z, for account
+  GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP, year 2026.
+Contract CAA2LESSKNVM5K7VGJVXYP3UXKFV3MU2LSDJY7M2JVPFYPN4N7CLCSQW

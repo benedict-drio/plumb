@@ -26,9 +26,9 @@ function title(l: Line): string {
     case "swap":
       return `Swap · ${o.map(mv).join(" + ")} → ${i.map(mv).join(" + ")}${walletBeside(l).length ? ` inside${at}` : ""}`;
     case "deposit":
-      return `Deposit · ${o.map(mv).join(" + ")} into${at}`;
+      return `Deposit · ${o.map(mv).join(" + ")} into${l.flags.includes("pool-share-unrecorded") ? ` a liquidity pool via${at}` : at}`;
     case "withdraw":
-      return `Withdrawal · ${i.map(mv).join(" + ")} from${at}`;
+      return `Withdrawal · ${i.map(mv).join(" + ")} from${l.flags.includes("pool-share-unrecorded") ? ` a liquidity pool via${at}` : at}`;
     case "borrow":
       return `Borrow · ${i.map(mv).join(" + ")} from${at}`;
     case "repay":
@@ -183,6 +183,13 @@ export function StatementView({ statement: s, seal }: { statement: Statement; se
     const f = lineFlags(l)[0] ?? "not-yet-classified";
     byFlag.set(f, [...(byFlag.get(f) ?? []), l]);
   }
+  // Not-taxable lines that carry flags are grouped by their set of flags, each reason said above its lines.
+  const ntClean = notTaxable.filter((l) => !lineFlags(l).length);
+  const ntFlagged = new Map<string, Line[]>();
+  for (const l of notTaxable.filter((x) => lineFlags(x).length)) {
+    const k = lineFlags(l).join(" ");
+    ntFlagged.set(k, [...(ntFlagged.get(k) ?? []), l]);
+  }
   return (
     <section className="stmt" aria-label="2026 statement">
       <p className="label">
@@ -246,12 +253,24 @@ export function StatementView({ statement: s, seal }: { statement: Statement; se
           <h2 className="group" id="h-nt">
             Not taxable <span className="count">{notTaxable.length}</span>
           </h2>
-          <p className="group-intro">Deposits into and withdrawals from lending protocols, loans, and repayments. Each line names its paragraph.</p>
+          <p className="group-intro">Deposits into and withdrawals from lending protocols and liquidity pools, loans, and repayments. Each line names its paragraph.</p>
           <ol className="lines">
-            {notTaxable.map((l) => (
+            {ntClean.map((l) => (
               <LineItem key={l.id} l={l} compact />
             ))}
           </ol>
+          {[...ntFlagged].map(([k, ls]) => (
+            <div key={k}>
+              {(k.split(" ") as Flag[]).map((f) => (
+                <FlagNote key={f} flag={f} />
+              ))}
+              <ol className="lines">
+                {ls.map((l) => (
+                  <LineItem key={l.id} l={l} compact />
+                ))}
+              </ol>
+            </div>
+          ))}
         </section>
       ) : null}
       {open.length ? (

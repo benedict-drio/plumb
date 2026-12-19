@@ -41,6 +41,10 @@ export const FLAGS = {
     reason: "This asset's balance moved in ways the statement doesn't classify (an offer filled, a pool, a claimable balance), so the units it holds can't be matched to their cost one by one.",
     settle: "Support for those movements in the engine (in development).",
   },
+  "pool-share-unrecorded": {
+    reason: "Units went into or came out of a liquidity pool for a pool share, a Soroban token Horizon doesn't record. The circular doesn't name pools: this reads the share as a ¶10.2 receipt token, though a pool rebalances between its assets, and any swap the route made on the way isn't separated.",
+    settle: "A tax adviser confirming the pool-share reading (¶10.2(1)(a)), and the share read from the pool contract.",
+  },
   "not-yet-classified": {
     reason: "This kind of operation isn't classified by the engine yet.",
     settle: "Support in the engine (in development).",
@@ -73,6 +77,8 @@ export type Line = {
   at: string;
   kind: LineKind;
   protocol: string | null;
+  /** The pool or protocol position the units moved into or out of, when it is a contract of its own; holdings are parked under it. */
+  position?: string;
   moves: Move[];
   treatment: "disposal" | "not-taxable" | "unclassified";
   para: string | null;
