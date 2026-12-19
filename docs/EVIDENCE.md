@@ -42,6 +42,7 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | E-012 | 2026-12-19 | A statement computed once (9.4 s) is served by 22 other production instances with no second computation; cached reads 1.4–3.0 s | [`docs/evidence/E-012-shared-statement-cache-2026-12-19.md`](evidence/E-012-shared-statement-cache-2026-12-19.md) + raw runtime-log events | 892e96d |
 | E-013 | 2026-12-19 | Home page: the claim beside the D-010 statement's real head and two lines (one traced, one flagged), in the first HTML; every naira figure on that statement traced or flagged; no sideways scroll at 320–1440 px on home and statement | [`docs/evidence/E-013-home-page-2026-12-19.md`](evidence/E-013-home-page-2026-12-19.md) | this commit |
 | E-014 | 2026-12-19 | The D-010 example statement sealed from production under engine 0.3.0 (fingerprint `4ceb17c0…5f4b`, testnet ledger 6,330,098); a local CLI recompute gives the same fingerprint and reads the seal, exit 0 | [`docs/evidence/E-014-example-sealed-engine-0.3.0-2026-12-19.md`](evidence/E-014-example-sealed-engine-0.3.0-2026-12-19.md) | this commit |
+| E-015 | 2026-12-19 | Phone first paint ~2.0 s → ~1.3–1.8 s on most viewports (production, medians; one connection, noisy); fonts preloaded 534 → 142 KB; layout shift ~0 at four viewports with the external stylesheet; inlined CSS measured and reverted (it moved text on font swap) | [`docs/evidence/E-015-phone-load-2026-12-19.md`](evidence/E-015-phone-load-2026-12-19.md) | 4096f22 |
 
 ### E-005 output
 
