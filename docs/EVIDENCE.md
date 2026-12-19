@@ -12,6 +12,8 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | C-4 | The site shows the live CBN rate and the latest mainnet ledger, read on the server about once a minute | README status line, site | E-004 | verified | 2026-12-18 |
 | C-5 | "The NRS hasn't yet published the list of approved price aggregators that the circular's paragraph 9.2(2) requires" | README limits | E-007 | verified (re-check before submitting: the NRS may publish it) | 2026-12-18 |
 | C-6 | CCTP USDC from Arc testnet to a muxed Stellar address: 3 of 3 runs, 9.9 s, 10.5 s, 12.0 s | spike/README.md | E-001 | verified (testnet: the transactions disappear when the testnet resets; captures in spike/evidence/) | 2026-12-18 |
+| C-7 | Statement page: "Sealed on Stellar testnet" with ledger, contract and tx, "Read back from the contract" | site `/s/[address]` seal panel | E-008, E-009 | verified (testnet: captures in docs/evidence/) | 2026-12-19 |
+| C-8 | The D-010 example account's 2026 statement: ₦182,966.77 disposal proceeds from 4 disposals, 206 lines | not yet published (README draft, M2) | E-009 | verified 2026-12-19; changes as the account trades: re-read the day it is published | 2026-12-19 |
 
 ## Proofs
 
