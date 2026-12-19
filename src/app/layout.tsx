@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Newsreader, Public_Sans } from "next/font/google";
+import { IBM_Plex_Mono, Public_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import site from "@/lib/site.json";
 import "./globals.css";
 
@@ -9,8 +10,26 @@ const host =
 const origin = host ? `https://${host}` : `http://localhost:${process.env.PORT ?? 3000}`;
 
 // Each of these three draws the naira sign (U+20A6); Instrument Serif/Sans and JetBrains Mono don't (D-007).
-// latin-ext carries U+20A6.
-const display = Newsreader({ style: ["normal", "italic"], axes: ["opsz"], subsets: ["latin", "latin-ext"], variable: "--font-newsreader" });
+// For the Google-hosted two, latin-ext carries U+20A6.
+// Newsreader is self-hosted, instanced at the one weight used (400) and subset to the characters the site
+// sets, ₦ included; the upright keeps its optical-size axis. 59 KB preloaded instead of the 460 KB the
+// Google build preloaded (D-019). The italic sets one word of the home headline, so it's its own small
+// file at opsz 48 and isn't preloaded. Sources: google/fonts ofl/newsreader, OFL (assets/fonts/OFL-Newsreader.txt).
+const display = localFont({
+  src: "../../assets/fonts/Newsreader-Upright-w400.woff2",
+  weight: "400",
+  style: "normal",
+  variable: "--font-newsreader",
+  adjustFontFallback: "Times New Roman",
+});
+const displayItalic = localFont({
+  src: "../../assets/fonts/Newsreader-Italic-w400-opsz48.woff2",
+  weight: "400",
+  style: "italic",
+  variable: "--font-newsreader-italic",
+  preload: false,
+  adjustFontFallback: "Times New Roman",
+});
 const text = Public_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-public-sans" });
 const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin", "latin-ext"], variable: "--font-plex-mono" });
 
@@ -26,7 +45,7 @@ export const viewport: Viewport = { themeColor: site.themeColor };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${displayItalic.variable} ${text.variable} ${mono.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );

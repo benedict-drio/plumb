@@ -10,6 +10,7 @@
 @theme {
   /* Type: rem floors and ceilings, fluid between a 375 px phone and a 1440 px desktop. */
   --font-display: var(--font-newsreader), Georgia, serif;
+  --font-display-italic: var(--font-newsreader-italic), Georgia, serif;
   --font-text: var(--font-public-sans), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 

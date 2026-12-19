@@ -14,7 +14,7 @@ function Thesis() {
   return (
     <>
       {site.thesis.slice(0, at)}
-      <em className="text-flagged">{word}</em>
+      <em className="font-display-italic text-flagged">{word}</em>
       {site.thesis.slice(at + word.length)}
     </>
   );

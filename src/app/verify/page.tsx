@@ -36,7 +36,7 @@ function VerifyForm({ a = "", f = "" }: { a?: string; f?: string }) {
         <input id="v-f" name="f" required defaultValue={f} autoComplete="off" spellCheck={false} className="min-h-12 rounded border border-border bg-surface-raised px-3.5 font-mono text-text" />
       </div>
       <div>
-        <button type="submit" className="min-h-12 rounded bg-traced px-6 font-semibold text-on-traced active:translate-y-px">
+        <button type="submit" className="min-h-12 rounded bg-traced px-6 font-semibold text-on-traced transition-transform duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]">
           Check this statement
         </button>
       </div>
