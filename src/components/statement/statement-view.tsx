@@ -1,11 +1,13 @@
 // The signature component: the 2026 statement as plumb lines (D-007). Every line hangs a line from its
-// figure. Traced: solid, and its bob rests on the source. Flagged: dashed, and it stops at a tag of
-// flagging tape beside the reason. Server-rendered; no JavaScript needed to read it.
+// figure. Traced: solid, and its bob rests on the source. Declared: solid, to a hollow bob, the holder's
+// word (D-022). Flagged: dashed, and it stops at a tag of flagging tape beside the reason.
+// Server-rendered; no JavaScript needed to read it.
 import type React from "react";
+import type { Answer } from "../../../engine/declare";
 import { FLAGS, type Flag, type Line, type Move, type Source, type Statement } from "../../../engine/types";
 import { candlesUrl } from "../../../engine/prices";
 import { HORIZON } from "../../../engine/statement";
-import { amount, cbnDay, decimal, naira, periodLabel, usd, utcStamp, watDay } from "@/lib/format";
+import { amount, cbnDay, decimal, naira, periodLabel, shortAccount, usd, utcStamp, watDay } from "@/lib/format";
 import { CopyButton } from "@/components/copy-button";
 
 const EXPLORER = "https://stellar.expert/explorer/public";
@@ -24,11 +26,12 @@ const SHORT: Record<Flag, string> = {
   "pool-share-unrecorded": "pool share unrecorded",
   "not-yet-classified": "not classified",
   "history-incomplete": "history incomplete",
+  "holder-declared": "the holder's answer",
 };
 
 /** A receipt this small (under 0.001 of each asset it moved) is folded into one row: spam and dust, still listed. */
 const DUST = 10_000n;
-const isDust = (l: Line) => l.kind === "received" && l.moves.length > 0 && l.moves.every((m) => m.dir === "in" && m.stroops < DUST);
+export const isDust = (l: Line) => l.kind === "received" && l.moves.length > 0 && l.moves.every((m) => m.dir === "in" && m.stroops < DUST);
 
 const sym = (m: Move) => m.asset.code;
 const mv = (m: Move) => `${amount(m.stroops)} ${sym(m)}`;
@@ -37,7 +40,7 @@ const mv = (m: Move) => `${amount(m.stroops)} ${sym(m)}`;
 const legs = (l: Line) => (l.moves.some((m) => m.where === "position") ? l.moves.filter((m) => m.where === "position") : l.moves);
 const walletBeside = (l: Line) => (l.moves.some((m) => m.where === "position") ? l.moves.filter((m) => m.where !== "position") : []);
 
-function title(l: Line): string {
+export function title(l: Line): string {
   const o = legs(l).filter((m) => m.dir === "out");
   const i = legs(l).filter((m) => m.dir === "in");
   const at = l.protocol ? ` ${l.protocol}` : "";
@@ -53,11 +56,11 @@ function title(l: Line): string {
     case "repay":
       return `Repay · ${o.map(mv).join(" + ")} to${at}`;
     case "sent":
-      return `Sent · ${o.map(mv).join(" + ")} to another account`;
+      return `Sent · ${o.map(mv).join(" + ")} to ${l.counterparty ? shortAccount(l.counterparty) : "another account"}`;
     case "received":
-      return `Received · ${i.map(mv).join(" + ")} from another account`;
+      return `Received · ${i.map(mv).join(" + ")} from ${l.counterparty ? shortAccount(l.counterparty) : "another account"}`;
     case "created":
-      return `Account opened · ${i.map(mv).join(" + ")} from another account`;
+      return `Account opened · ${i.map(mv).join(" + ")} from ${l.counterparty ? shortAccount(l.counterparty) : "another account"}`;
     default: {
       const parts = [...o.map((m) => `−${mv(m)}`), ...i.map((m) => `+${mv(m)}`)];
       return `Contract call${l.protocol ? ` · ${l.protocol}` : ""}${parts.length ? ` · ${parts.join(" ")}` : ""}`;
@@ -70,6 +73,29 @@ function lineFlags(l: Line): Flag[] {
   if (l.proceeds?.kind === "flagged") for (const x of l.proceeds.flags) f.add(x);
   if (l.gain?.kind === "flagged") for (const x of l.gain.flags) f.add(x);
   return [...f];
+}
+
+/** Traced; declared (its only flag is the holder's answer); or flagged. */
+export function lineState(l: Line): "traced" | "declared" | "flagged" {
+  const f = lineFlags(l);
+  if (f.some((x) => x !== "holder-declared")) return "flagged";
+  return f.length ? "declared" : "traced";
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+/** A declared naira amount ("64000.5") in kobo, exactly. */
+const nairaKobo = (s: string) => {
+  const [i, f = ""] = s.split(".");
+  return BigInt(i) * 100n + BigInt((f + "00").slice(0, 2));
+};
+const paid = (a: { naira: string; date: string }) => `${naira(nairaKobo(a.naira))} on ${day(a.date)}`;
+
+/** The holder's answer, in words, with the paragraph it applies. */
+export function answerText(a: Answer, dir: "sent" | "received"): string {
+  if (dir === "sent") return a.kind === "own-wallet" ? "to their own wallet: not a disposal (¶7.2.2)" : a.kind === "payment" ? "a payment for goods or services: a disposal (¶7.1 #5)" : "a gift: no tax on the giver (¶7.1 #15)";
+  if (!("naira" in a)) return "";
+  return a.kind === "bought" ? `bought for ${paid(a)} (¶9.3.1)` : `from their own wallet (¶7.2.2), bought for ${paid(a)} (¶9.3.1)`;
 }
 
 function SourceLink({ s, own }: { s: Source; own?: string }) {
@@ -143,11 +169,13 @@ function Value({ l }: { l: Line }) {
 
 export function LineItem({ l, compact = false, tagged }: { l: Line; compact?: boolean; tagged?: string }) {
   const flags = lineFlags(l);
-  const isFlagged = flags.length > 0;
+  const state = lineState(l);
+  const isFlagged = state === "flagged";
+  const shown = isFlagged ? flags : [];
   const tx: Source = { kind: "tx", hash: l.tx, op: l.id };
   const sources = l.gain?.sources.length ? l.gain.sources : l.proceeds?.sources.length ? l.proceeds.sources : [tx];
   return (
-    <li className="line" data-flagged={isFlagged || undefined} data-compact={compact || undefined}>
+    <li className="line" data-flagged={isFlagged || undefined} data-declared={state === "declared" || undefined} data-compact={compact || undefined}>
       <div className="drop" aria-hidden="true">
         <span className="str" />
         <span className="knot" />
@@ -155,7 +183,7 @@ export function LineItem({ l, compact = false, tagged }: { l: Line; compact?: bo
       </div>
       <p className="what">
         <span>
-          <span className="sr-only">{isFlagged ? "Flagged. " : "Traced. "}</span>
+          <span className="sr-only">{isFlagged ? "Flagged. " : state === "declared" ? "Declared by the holder. " : "Traced. "}</span>
           {title(l)}
         </span>
         <time className="date" dateTime={l.at}>
@@ -165,11 +193,16 @@ export function LineItem({ l, compact = false, tagged }: { l: Line; compact?: bo
       {compact ? null : <Value l={l} />}
       <Calc l={l} />
       {compact ? null : <GainRow l={l} />}
+      {l.declared ? (
+        <p className="declared">
+          <span className="declared-word">Holder&rsquo;s answer</span> {answerText(l.declared, l.kind === "sent" ? "sent" : "received")}
+        </p>
+      ) : null}
       {walletBeside(l).length && !compact ? <p className="beside">To the wallet beside the swap: {walletBeside(l).map(mv).join(" and ")}; the rest repaid the loan (¶7.2.6).</p> : null}
       {isFlagged && !compact && tagged ? (
         <p className="flagtags">
           <span className="sr-only">Flagged: </span>
-          {flags.map((f, i) => (
+          {shown.map((f, i) => (
             <span key={f}>
               {i ? " · " : ""}
               <a href={`#${tagged}-${f}`}>{SHORT[f]}</a>
@@ -179,7 +212,7 @@ export function LineItem({ l, compact = false, tagged }: { l: Line; compact?: bo
       ) : null}
       {isFlagged && !compact && !tagged ? (
         <div className="notes">
-          {flags.map((f) => (
+          {shown.map((f) => (
             <p key={f}>
               <span className="sr-only">Flagged: </span>
               {FLAGS[f].reason} <span className="settle">Settled by: {FLAGS[f].settle}</span>
@@ -212,8 +245,10 @@ function proceedsSplit(s: Statement) {
   const disposals = s.lines.filter((l) => l.treatment === "disposal");
   let traced = 0n;
   let flagged = 0n;
+  let declared = 0n;
   let nTraced = 0;
   let nFlagged = 0;
+  let nDeclared = 0;
   let nNone = 0;
   for (const l of disposals) {
     const p = l.proceeds;
@@ -222,12 +257,16 @@ function proceedsSplit(s: Statement) {
     } else if (p.kind === "traced") {
       traced += p.kobo;
       nTraced++;
+    } else if (p.flags.every((f) => f === "holder-declared")) {
+      // Valued from the chain, but a disposal only because the holder said so (a payment, ¶7.1 #5).
+      declared += p.kobo;
+      nDeclared++;
     } else {
       flagged += p.kobo;
       nFlagged++;
     }
   }
-  return { disposals: disposals.length, traced, flagged, nTraced, nFlagged, nNone };
+  return { disposals: disposals.length, traced, flagged, declared, nTraced, nFlagged, nDeclared, nNone };
 }
 
 const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
@@ -254,6 +293,11 @@ export function StatementHead({ s, label = "2026 tax statement", heading: H = "h
           <p className="total">
             {naira(p.traced)} <span className="total-word">proceeds traced</span>
           </p>
+          {p.nDeclared ? (
+            <p className="total-declared">
+              <span className="fig">{naira(p.declared)}</span> proceeds the holder declared
+            </p>
+          ) : null}
           {p.nFlagged || p.nNone ? (
             <p className="total-flagged">
               {p.nFlagged ? (
@@ -269,6 +313,7 @@ export function StatementHead({ s, label = "2026 tax statement", heading: H = "h
           ) : null}
           <p className="sum lead">
             Proceeds of {n(p.disposals, "disposal")}: {p.nTraced} traced to their transaction and a CBN rate
+            {p.nDeclared ? <span className="wrap">, {p.nDeclared} disposals because the holder said so</span> : null}
             {p.nFlagged ? <span className="fl wrap">, {p.nFlagged} valued with a flag</span> : null}
             {p.nNone ? <span className="fl wrap">, {p.nNone} with no price, so no value</span> : null}. Proceeds are what was received, not a gain and not tax.
           </p>
@@ -296,6 +341,15 @@ export function StatementHead({ s, label = "2026 tax statement", heading: H = "h
           </svg>
           <span>Reaches its source</span>
         </li>
+        {s.totals.declared ? (
+          <li>
+            <svg viewBox="0 0 24 28" aria-hidden="true">
+              <line x1="12" y1="2" x2="12" y2="18" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M12 26.5 L7 20.5 L8.8 17.75 H15.2 L17 20.5 Z" fill="none" stroke="var(--color-traced)" strokeWidth="1.5" strokeLinejoin="round" />
+            </svg>
+            <span>Hangs from the holder&rsquo;s answer</span>
+          </li>
+        ) : null}
         <li>
           <svg viewBox="0 0 24 28" aria-hidden="true">
             <line x1="12" y1="2" x2="12" y2="18" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3" />
@@ -365,7 +419,10 @@ export function StatementView({ statement: s, seal, after }: { statement: Statem
   const firstYield = ntSets.findIndex(([k]) => yields(k));
   // Flags on disposals are said once above the list; each line names its flags and links to the reason.
   const dispFlags = [...new Set(disposals.flatMap(lineFlags))];
-  const traced = s.lines.length - s.totals.flagged;
+  const states = s.lines.map(lineState);
+  const traced = states.filter((x) => x === "traced").length;
+  const declaredLines = states.filter((x) => x === "declared").length;
+  const flaggedLines = states.filter((x) => x === "flagged").length;
   const groups = [
     disposals.length ? { id: "h-disposals", name: "Disposals", count: disposals.length } : null,
     notTaxable.length ? { id: "h-nt", name: "Not taxable", count: notTaxable.length } : null,
@@ -390,7 +447,7 @@ export function StatementView({ statement: s, seal, after }: { statement: Statem
       {groups.length > 1 ? (
         <nav className="index" aria-label="Sections of the statement">
           <p className="index-lines">
-            {n(s.totals.lines, "line")}: {traced} traced, <span className="fl">{s.totals.flagged} flagged</span>
+            {n(s.totals.lines, "line")}: {traced} traced{declaredLines ? `, ${declaredLines} answered by the holder` : ""}, <span className="fl">{flaggedLines} flagged</span>
           </p>
           <ul>
             {groups.map((g) => (

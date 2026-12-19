@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AddressForm } from "@/components/address-form";
 import { SiteHeader } from "@/components/site-header";
-import { SealPanel, SealPending } from "@/components/statement/seal-panel";
+import { HolderSeal } from "@/components/statement/seal-panel";
 import { StatementView } from "@/components/statement/statement-view";
 import { shortAccount } from "@/lib/format";
 import site from "@/lib/site.json";
-import { INSTANCE, SECRET_MARK, checkAddress, getStatement } from "@/lib/statement";
+import { INSTANCE, SECRET_MARK, checkAddress, getHolderStatement } from "@/lib/statement";
 
 type Props = { params: Promise<{ address: string }> };
 
@@ -40,31 +40,14 @@ function Reading({ account }: { account: string }) {
   );
 }
 
-const SEAL_WAIT_MS = 800;
+const TITLES = { "not-found": "No such account", "too-large": "Too many operations for this build", "source-unavailable": "A source didn’t answer", "invalid-address": "Not a Stellar account", "invalid-answers": "The answers don’t fit" } as const;
 
 async function Statement({ account, input }: { account: string; input: string }) {
-  const r = await getStatement(account);
+  // The holder's latest seal is read with the history: its answers are part of the statement.
+  const r = await getHolderStatement(account);
   if (r.ok) console.log(JSON.stringify({ event: "statement-served", account: shortAccount(account), readAt: r.statement.readAt, instance: INSTANCE }));
-  if (!r.ok) {
-    const titles = { "not-found": "No such account", "too-large": "Too many operations for this build", "source-unavailable": "A source didn’t answer", "invalid-address": "Not a Stellar account" } as const;
-    return <Problem title={titles[r.code]} message={r.message} input={input} />;
-  }
-  // The seal is read before the statement is sent when the contract answers within SEAL_WAIT_MS, so the
-  // page arrives whole and nothing below the seal moves when it lands. A slower testnet still never holds
-  // the figures back longer than that: the seal then streams in after them.
-  const { account: acct, fingerprint } = r.statement;
-  const early = await Promise.race([
-    SealPanel({ account: acct, fingerprint }),
-    new Promise<"late">((done) => setTimeout(() => done("late"), SEAL_WAIT_MS)),
-  ]);
-  const seal =
-    early === "late" ? (
-      <Suspense fallback={<SealPending />}>
-        <SealPanel account={acct} fingerprint={fingerprint} />
-      </Suspense>
-    ) : (
-      early
-    );
+  if (!r.ok) return <Problem title={TITLES[r.code]} message={r.message} input={input} />;
+  const seal = <HolderSeal statement={r.statement} seal={r.seal} stale={r.stale} />;
   return (
     <div className="mt-10">
       <StatementView

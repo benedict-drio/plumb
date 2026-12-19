@@ -12,10 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "@stellar/varial-sdk": "7.0.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "@stellar/stellar-sdk": "17.5.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.5",

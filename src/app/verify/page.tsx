@@ -1,17 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { SEAL_CONTRACT, isFingerprint } from "../../../engine/seal";
+import { cacheLife } from "next/cache";
+import { DeclarationError, parse, type Declarations } from "../../../engine/declare";
+import { isFingerprint } from "../../../engine/seal";
+import type { Seal } from "../../../engine/types";
 import { SiteHeader } from "@/components/site-header";
-import { cachedSeal } from "@/components/statement/seal-panel";
 import { SealDetails } from "@/components/statement/seal-form";
 import { shortAccount, utcStamp } from "@/lib/format";
-import { sealConfig } from "@/lib/seal";
+import { readSeal } from "@/lib/seal";
 import site from "@/lib/site.json";
 import { checkAddress, getStatement } from "@/lib/statement";
 
-// The browser's version of `node engine/cli.ts <address> --fingerprint <hex>` (D-015): recompute the
-// statement from the chain with the same engine, compare fingerprints, and read the seal from the contract.
+// The browser's version of `node engine/cli.ts <address> --fingerprint <hex>` (D-015): read the seal, then
+// recompute the statement from the chain with the answers the holder sealed, and compare fingerprints.
+
+/** The contract's seal for a fingerprint, through a short cache; `ok: false` when the contract didn't answer. */
+async function cachedSeal(fingerprint: string): Promise<{ ok: true; seal: Seal | null } | { ok: false }> {
+  "use cache";
+  cacheLife("seconds");
+  try {
+    return { ok: true, seal: await readSeal(fingerprint) };
+  } catch (e) {
+    console.error("seal read failed", e);
+    return { ok: false };
+  }
+}
 export const metadata: Metadata = {
   title: `Check a statement · ${site.name}`,
   description: "Recompute an account's 2026 statement from Stellar mainnet and check a fingerprint against it and against Plumb's seal contract.",
@@ -97,9 +111,19 @@ function Checking({ account }: { account: string }) {
 }
 
 async function Compare({ account, fingerprint }: { account: string; fingerprint: string }) {
-  const contractId = sealConfig()?.contractId ?? SEAL_CONTRACT;
-  const [r, read] = await Promise.all([getStatement(account), cachedSeal(contractId, fingerprint)]);
+  const read = await cachedSeal(fingerprint);
   const seal = read.ok ? read.seal : null;
+  // A seal by this account's holder carries the answers its statement was computed with: recompute with them.
+  let decl: Declarations | null = null;
+  let unreadable: string | null = null;
+  if (seal && seal.holder === account) {
+    try {
+      decl = parse(seal.declarations);
+    } catch (e) {
+      unreadable = e instanceof DeclarationError ? e.message : "The sealed answers can't be read.";
+    }
+  }
+  const r = await getStatement(account, decl);
   const statementLink = (
     <p>
       <Link href={`/s/${account}`} className="underline decoration-border underline-offset-4 hover:decoration-traced">
@@ -109,14 +133,16 @@ async function Compare({ account, fingerprint }: { account: string; fingerprint:
   );
   const sealLine = !read.ok ? (
     <p>Plumb&rsquo;s seal contract on Stellar testnet didn&rsquo;t answer, so the seal couldn&rsquo;t be checked. Try again in a minute.</p>
-  ) : seal && seal.account !== account ? (
-    <p className="text-flagged">This fingerprint is sealed, but for another account ({shortAccount(seal.account)}), not this one.</p>
+  ) : seal && seal.holder !== account ? (
+    <p className="text-flagged">This fingerprint is sealed, but signed by another account ({shortAccount(seal.holder)}), not this account&rsquo;s holder: it isn&rsquo;t this account&rsquo;s statement.</p>
+  ) : unreadable ? (
+    <p className="text-flagged">This fingerprint is sealed by the holder, but its answers can&rsquo;t be read: {unreadable}</p>
   ) : seal ? (
     <div className="stmt">
       <SealDetails seal={seal} />
     </div>
   ) : (
-    <p>No seal for this fingerprint in Plumb&rsquo;s contract on Stellar testnet: nobody has sealed it.</p>
+    <p>No seal for this fingerprint in Plumb&rsquo;s contract on Stellar testnet: the account holder hasn&rsquo;t signed it. Without a seal, Plumb recomputes from the chain alone, with no holder answers.</p>
   );
   if (!r.ok)
     return (
@@ -127,11 +153,13 @@ async function Compare({ account, fingerprint }: { account: string; fingerprint:
     );
   const s = r.statement;
   const matches = s.fingerprint === fingerprint;
-  const sealedHere = !!seal && seal.account === account;
+  const sealedHere = !!seal && seal.holder === account && !unreadable;
+  const answered = decl ? Object.keys(decl.answers).length + Object.keys(decl.opening).length : 0;
   return matches ? (
-    <Verdict tone={sealedHere ? "traced" : "flagged"} mark={sealedHere ? "MATCHES · SEALED" : "MATCHES · NOT SEALED"} title={sealedHere ? "This is the statement Plumb computed, and it is sealed" : "This is the statement Plumb computes, but it isn't sealed"}>
+    <Verdict tone={sealedHere ? "traced" : "flagged"} mark={sealedHere ? "MATCHES · SIGNED BY THE HOLDER" : "MATCHES · NOT SIGNED"} title={sealedHere ? "This is the statement the holder signed, and the chain still gives it" : "This is the statement Plumb computes, but the holder hasn't signed it"}>
       <p>
-        Recomputed from Stellar mainnet {utcStamp(s.readAt)} by engine {s.engine}: the fingerprint is the same, so every line, figure, source and flag on the statement you were handed is the one Plumb computes from the chain.
+        Recomputed from Stellar mainnet {utcStamp(s.readAt)} by engine {s.engine}
+        {answered ? `, with the ${answered} answers sealed with it` : ""}: the fingerprint is the same, so every line, figure, source and flag on the statement you were handed is the one Plumb computes{answered ? ". Answered lines are flagged as the holder's word, not the chain's" : " from the chain"}.
       </p>
       {sealLine}
       {statementLink}
@@ -141,7 +169,7 @@ async function Compare({ account, fingerprint }: { account: string; fingerprint:
       <p>
         Recomputed from Stellar mainnet {utcStamp(s.readAt)} by engine {s.engine}, the fingerprint is <code className="font-mono text-small break-all">{s.fingerprint}</code>, not the one you were handed. Either the statement was changed, the account has moved since it was computed (a 2026 statement changes until the year closes), or another engine version computed it.
       </p>
-      {sealedHere ? <p>The fingerprint you were handed was sealed for this account, so Plumb did compute it then:</p> : null}
+      {sealedHere ? <p>The fingerprint you were handed was signed by this account&rsquo;s holder, so it was this account&rsquo;s statement then:</p> : null}
       {sealLine}
       {statementLink}
     </Verdict>
@@ -154,7 +182,7 @@ export default function VerifyPage({ searchParams }: { searchParams: Search }) {
       <SiteHeader />
       <h1 className="mt-10 max-w-[22ch] font-display text-h1">Check a statement you were handed</h1>
       <p className="mt-3 max-w-[60ch] text-lede text-text-muted">
-        Plumb recomputes the account&rsquo;s 2026 statement from Stellar mainnet, compares its fingerprint with the one on the statement, and looks that fingerprint up in Plumb&rsquo;s seal contract on Stellar testnet. The same check runs from a terminal with <code className="font-mono text-small">node engine/cli.ts &lt;address&gt; --fingerprint &lt;hex&gt;</code>.
+        Plumb looks the fingerprint up in its seal contract on Stellar testnet, recomputes the account&rsquo;s 2026 statement from Stellar mainnet with any answers the holder sealed with it, and compares the two. The same check runs from a terminal with <code className="font-mono text-small">node engine/cli.ts &lt;address&gt; --fingerprint &lt;hex&gt;</code>.
       </p>
       <Suspense fallback={<VerifyForm />}>
         <Result searchParams={searchParams} />

@@ -1,20 +1,22 @@
 // Account -> 2026 statement. The only module that talks to the network, through one client.
 import { StrKey, extractBaseAddress } from "@stellar/stellar-sdk/base";
 import { balancesAt, feesPaid, liveBalances, type Balance, type Effect, type Tx } from "./balances.ts";
-import { parseCbnSeries } from "./cbn.ts";
+import { parseCbnSeries, type CbnRate } from "./cbn.ts";
 import { classify, type HorizonOp } from "./classify.ts";
+import { apply, check, declaredCost, isEmpty, unitsToStroops, type Declarations } from "./declare.ts";
 import { fingerprint } from "./fingerprint.ts";
-import { computeGains } from "./gains.ts";
+import { computeGains, type Fee } from "./gains.ts";
 import { HttpError, makeGetJson, type HttpOptions } from "./http.ts";
-import { candlesUrl, parseCandles } from "./prices.ts";
-import type { Line, Statement } from "./types.ts";
+import type { AssetKey, OpeningLot } from "./lots.ts";
+import { candlesUrl, parseCandles, type DayPrice } from "./prices.ts";
+import type { Flag, Line, Statement } from "./types.ts";
 import { valueLine, type Market } from "./value.ts";
 
 /**
  * The engine's version, part of every fingerprint: a statement can only be reproduced by the engine that
  * computed it. Bumped whenever the same history would produce a different statement.
  */
-export const ENGINE_VERSION = "0.3.0";
+export const ENGINE_VERSION = "0.4.0";
 export const HORIZON = "https://horizon.stellar.org";
 export const CBN_NFEM = "https://www.cbn.gov.ng/api/GetAllNFEM_Rates";
 // The tax year in Nigerian time: 2026-01-01 00:00 WAT to 2027-01-01 00:00 WAT.
@@ -23,7 +25,7 @@ export const YEAR_END = "2026-12-31T23:00:00Z";
 const MAX_PAGES = 50; // 10,000 operations
 
 export class StatementError extends Error {
-  readonly code: "invalid-address" | "not-found" | "too-large" | "source-unavailable";
+  readonly code: "invalid-address" | "not-found" | "too-large" | "source-unavailable" | "invalid-answers";
   constructor(code: StatementError["code"], message: string) {
     super(message);
     this.code = code;
@@ -61,7 +63,31 @@ class StrKeyError extends StatementError {
 
 type Page = { _embedded: { records: HorizonOp[] }; _links: { next: { href: string } } };
 
-export async function buildStatement(input: string, opts: HttpOptions & { horizon?: string; cbnUrl?: string; now?: () => Date } = {}): Promise<Statement> {
+/**
+ * Everything read from the network for one account, before the holder's answers are applied: the
+ * classified lines, fees, balances and market data. Plain data (no Maps), so it can be cached as is.
+ */
+export type Basis = {
+  account: string;
+  lines: Line[];
+  fees: Fee[];
+  opening: [AssetKey, bigint][] | null;
+  live: [AssetKey, bigint][];
+  cbn: CbnRate[];
+  prices: [string, DayPrice][];
+  coverage: Statement["coverage"];
+  readAt: string;
+  readLedger: number | null;
+};
+
+export type BuildOptions = HttpOptions & { horizon?: string; cbnUrl?: string; now?: () => Date };
+
+/** An account's 2026 statement, with the holder's answers if given. */
+export async function buildStatement(input: string, opts: BuildOptions & { declarations?: Declarations | null } = {}): Promise<Statement> {
+  return finish(await readBasis(input, opts), opts.declarations ?? null);
+}
+
+export async function readBasis(input: string, opts: BuildOptions = {}): Promise<Basis> {
   const account = accountFromInput(input);
   const horizon = opts.horizon ?? HORIZON;
   const get = makeGetJson(opts);
@@ -140,7 +166,7 @@ export async function buildStatement(input: string, opts: HttpOptions & { horizo
   ]);
   const market: Market = { cbn: parseCbnSeries(cbnRows), prices: parseCandles(candles) };
 
-  const valued: Line[] = ops.map((o) => classify(o, account)).filter((l): l is Line => l !== null).map((l) => valueLine(l, market));
+  const lines: Line[] = ops.map((o) => classify(o, account)).filter((l): l is Line => l !== null);
 
   // Opening balances: only when Horizon's history reaches the year's start.
   const live = liveBalances(acct.balances);
@@ -148,24 +174,64 @@ export async function buildStatement(input: string, opts: HttpOptions & { horizo
     [...ops, ...later].filter((o) => o.type.startsWith("path_payment") && ((o as Record<string, unknown>).from ?? (o as Record<string, unknown>).source_account) === account).map((o) => o.id),
   );
   const opening = complete ? balancesAt(live, effects, txs, account, YEAR_START, ownPath) : null;
-  const fees = feesPaid(txs, account, YEAR_START, YEAR_END);
-  const g = computeGains(valued, fees, opening, live, market);
+  return {
+    account,
+    lines,
+    fees: feesPaid(txs, account, YEAR_START, YEAR_END),
+    opening: opening ? [...opening] : null,
+    live: [...live],
+    cbn: market.cbn,
+    prices: [...market.prices],
+    coverage: { from: YEAR_START, to: YEAR_END, complete },
+    readAt: (opts.now?.() ?? new Date()).toISOString(),
+    readLedger: Number(root.history_latest_ledger) || null,
+  };
+}
+
+/**
+ * The statement from what was read, with the holder's answers applied. Pure and fast: no network.
+ * Throws `invalid-answers` when the answers don't fit this account's statement.
+ */
+export async function finish(basis: Basis, declarations: Declarations | null): Promise<Statement> {
+  const market: Market = { cbn: basis.cbn, prices: new Map(basis.prices) };
+  const opening = basis.opening ? new Map(basis.opening) : null;
+  const decl = isEmpty(declarations) ? null : declarations;
+  if (decl) {
+    const problems = check(decl, { account: basis.account, lines: basis.lines, opening, cbn: basis.cbn });
+    if (problems.length) throw new StatementError("invalid-answers", problems.join(" "));
+  }
+
+  // The holder's opening lots, in dollars at the CBN rate of each purchase date (¶9.3.1).
+  const declared = new Map<AssetKey, OpeningLot[]>();
+  for (const [asset, lots] of Object.entries(decl?.opening ?? {})) {
+    declared.set(
+      asset,
+      lots.map((l) => {
+        const c = declaredCost(l, basis.cbn)!; // check() made sure each date has a rate
+        const flags: Flag[] = c.exact ? ["holder-declared"] : ["holder-declared", "no-cbn-rate-that-day"];
+        return { stroops: unitsToStroops(l.units), costUsd: c.usd, src: [c.source], flags };
+      }),
+    );
+  }
+
+  const valued = apply(basis.lines, decl).map((l) => valueLine(l, market));
+  const g = computeGains(valued, basis.fees, opening, new Map(basis.live), market, declared);
   const lines = g.lines;
   const proceedsKobo = lines.reduce((s, l) => s + (l.proceeds?.kobo ?? 0n), 0n);
-  const flagged = lines.filter((l) => l.flags.length || l.proceeds?.kind === "flagged" || l.gain?.kind === "flagged").length;
+  const flagsOf = (l: Line) => [...l.flags, ...(l.proceeds?.kind === "flagged" ? l.proceeds.flags : []), ...(l.gain?.kind === "flagged" ? l.gain.flags : [])];
+  const flagged = lines.filter((l) => flagsOf(l).length).length;
+  const declaredLines = lines.filter((l) => flagsOf(l).includes("holder-declared")).length;
 
   const body = {
     engine: ENGINE_VERSION,
-    account,
+    account: basis.account,
     year: 2026 as const,
     lines,
-    totals: { proceedsKobo, gainsKobo: g.gainsKobo, lossesKobo: g.lossesKobo, unknownGains: g.unknownGains, flagged, lines: lines.length },
+    totals: { proceedsKobo, gainsKobo: g.gainsKobo, lossesKobo: g.lossesKobo, unknownGains: g.unknownGains, flagged, declared: declaredLines, lines: lines.length },
     fees: g.fees,
-    coverage: {
-      from: YEAR_START,
-      to: YEAR_END,
-      complete,
-    },
+    coverage: basis.coverage,
+    opening: basis.opening ? basis.opening.map(([asset, stroops]) => ({ asset, stroops })).sort((a, b) => (a.asset < b.asset ? -1 : a.asset > b.asset ? 1 : 0)) : null,
+    declarations: decl,
   };
-  return { ...body, readAt: (opts.now?.() ?? new Date()).toISOString(), readLedger: Number(root.history_latest_ledger) || null, fingerprint: await fingerprint(body) };
+  return { ...body, readAt: basis.readAt, readLedger: basis.readLedger, fingerprint: await fingerprint(body) };
 }

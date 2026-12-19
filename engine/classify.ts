@@ -49,7 +49,7 @@ function decodeArgs(op: HorizonOp): { contract: string; fn: string; args: unknow
   }
 }
 
-function line(op: HorizonOp, kind: LineKind, moves: Move[], protocol: string | null, flags: Flag[] = []): Line {
+function line(op: HorizonOp, kind: LineKind, moves: Move[], protocol: string | null, flags: Flag[] = [], counterparty?: string): Line {
   const t: Record<LineKind, [Line["treatment"], string | null]> = {
     swap: ["disposal", "9.1.2(b)"],
     repay: ["not-taxable", "7.2.6"],
@@ -62,7 +62,9 @@ function line(op: HorizonOp, kind: LineKind, moves: Move[], protocol: string | n
     unrecognised: ["unclassified", null],
   };
   const [treatment, para] = t[kind];
-  return { id: op.id, tx: op.transaction_hash, at: op.created_at, kind, protocol, moves, treatment, para, proceeds: null, usd: null, costUsd: null, gain: null, flags };
+  const l: Line = { id: op.id, tx: op.transaction_hash, at: op.created_at, kind, protocol, moves, treatment, para, proceeds: null, usd: null, costUsd: null, gain: null, flags };
+  if (counterparty) l.counterparty = counterparty;
+  return l;
 }
 
 const out = (asset: Asset, s: bigint): Move => ({ asset, stroops: s, dir: "out" });
@@ -178,14 +180,14 @@ export function classify(op: HorizonOp, acct: string): Line | null {
   const r = op as Record<string, unknown>;
   switch (op.type) {
     case "create_account":
-      if (r.account === acct) return line(op, "created", [inn(XLM, stroops(String(r.starting_balance)))], null, ["receipt-unclassified"]);
-      if (r.funder === acct) return line(op, "sent", [out(XLM, stroops(String(r.starting_balance)))], null, ["payment-or-own-wallet"]);
+      if (r.account === acct) return line(op, "created", [inn(XLM, stroops(String(r.starting_balance)))], null, ["receipt-unclassified"], String(r.funder));
+      if (r.funder === acct) return line(op, "sent", [out(XLM, stroops(String(r.starting_balance)))], null, ["payment-or-own-wallet"], String(r.account));
       return null;
     case "payment": {
       if (r.from === r.to) return null;
       const m = stroops(String(r.amount));
-      if (r.from === acct) return line(op, "sent", [out(assetOf(r), m)], null, ["payment-or-own-wallet"]);
-      if (r.to === acct) return line(op, "received", [inn(assetOf(r), m)], null, ["receipt-unclassified"]);
+      if (r.from === acct) return line(op, "sent", [out(assetOf(r), m)], null, ["payment-or-own-wallet"], String(r.to));
+      if (r.to === acct) return line(op, "received", [inn(assetOf(r), m)], null, ["receipt-unclassified"], String(r.from));
       return null;
     }
     case "path_payment_strict_send":
@@ -193,8 +195,8 @@ export function classify(op: HorizonOp, acct: string): Line | null {
       const given = out(assetOf(r, "source_"), stroops(String(r.source_amount)));
       const got = inn(assetOf(r), stroops(String(r.amount)));
       if (r.from === acct && r.to === acct) return line(op, "swap", [given, got], "Stellar DEX");
-      if (r.from === acct) return line(op, "sent", [given], null, ["payment-or-own-wallet"]);
-      if (r.to === acct) return line(op, "received", [got], null, ["receipt-unclassified"]);
+      if (r.from === acct) return line(op, "sent", [given], null, ["payment-or-own-wallet"], String(r.to));
+      if (r.to === acct) return line(op, "received", [got], null, ["receipt-unclassified"], String(r.from));
       return null;
     }
     case "create_claimable_balance":

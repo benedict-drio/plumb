@@ -1,0 +1,47 @@
+// Live testnet run of the app's seal path (src/lib/seal.ts): prepare -> holder signs -> send -> read back.
+// Needs H1_SECRET and H2_SECRET (testnet keys). Run explicitly; not part of the gate.
+import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk";
+import { describe, expect, it } from "vitest";
+import { encode } from "../../engine/declare";
+import { readLatest, SEAL_PASSPHRASE } from "../../engine/seal";
+import { prepareSeal, submitSeal } from "../../src/lib/seal";
+
+const h1 = Keypair.fromSecret(process.env.H1_SECRET!);
+const h2 = Keypair.fromSecret(process.env.H2_SECRET!);
+
+describe("the seal path on Stellar testnet", () => {
+  it("prepares, refuses a forged or tampered signature, then seals the holder's and reads it back", async () => {
+    const decl = { v: 1 as const, account: h1.publicKey(), answers: { "123": { kind: "own-wallet" as const } }, opening: {} };
+    const bytes = encode(decl);
+    const fp = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`e2e-${Date.now()}`))).toString("hex");
+
+    const p = await prepareSeal(h1.publicKey(), fp, bytes);
+    if (!p.ok || !("xdr" in p)) throw new Error(JSON.stringify(p));
+
+    const forged = TransactionBuilder.fromXdr(p.xdr, SEAL_PASSPHRASE);
+    forged.sign(h2);
+    const f = await submitSeal(forged.toXDR(), h1.publicKey(), fp, bytes);
+    console.log("forged:", f);
+    expect(f.ok).toBe(false);
+
+    const good = TransactionBuilder.fromXdr(p.xdr, SEAL_PASSPHRASE);
+    good.sign(h1);
+    const tampered = await submitSeal(good.toXDR(), h1.publicKey(), fp, encode({ ...decl, answers: {} }));
+    console.log("tampered:", tampered);
+    expect(tampered.ok).toBe(false);
+    const wrongHolder = await submitSeal(good.toXDR(), h2.publicKey(), fp, bytes);
+    console.log("wrong holder:", wrongHolder);
+    expect(wrongHolder.ok).toBe(false);
+
+    const out = await submitSeal(good.toXDR(), h1.publicKey(), fp, bytes);
+    console.log("sealed:", out);
+    if (!out.ok) throw new Error(out.message);
+    expect(out.already).toBe(false);
+    expect(out.seal).toMatchObject({ fingerprint: fp, holder: h1.publicKey(), year: 2026, declarations: new TextDecoder().decode(bytes) });
+    expect(out.seal.tx).toMatch(/^[0-9a-f]{64}$/);
+    expect((await readLatest(h1.publicKey()))?.fingerprint).toBe(fp);
+
+    const again = await submitSeal(good.toXDR(), h1.publicKey(), fp, bytes);
+    expect(again).toMatchObject({ ok: true, already: true });
+  }, 180_000);
+});

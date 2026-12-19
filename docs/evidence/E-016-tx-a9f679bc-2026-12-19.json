@@ -1,0 +1,55 @@
+{
+  "_links": {
+    "self": {
+      "href": "https://horizon-testnet.stellar.org/transactions/a9f679bcd2f591659a937d76c70997e573cca8b7da1801eb2c3dc686a32d7c48"
+    },
+    "account": {
+      "href": "https://horizon-testnet.stellar.org/accounts/GAQZRRDHWPXD33V437IRQHWCLLZNMEVHWIDNQMJK3MN2LISOCDZK3IOJ"
+    },
+    "ledger": {
+      "href": "https://horizon-testnet.stellar.org/ledgers/6335972"
+    },
+    "operations": {
+      "href": "https://horizon-testnet.stellar.org/transactions/a9f679bcd2f591659a937d76c70997e573cca8b7da1801eb2c3dc686a32d7c48/operations{?cursor,limit,order}",
+      "templated": true
+    },
+    "effects": {
+      "href": "https://horizon-testnet.stellar.org/transactions/a9f679bcd2f591659a937d76c70997e573cca8b7da1801eb2c3dc686a32d7c48/effects{?cursor,limit,order}",
+      "templated": true
+    },
+    "precedes": {
+      "href": "https://horizon-testnet.stellar.org/transactions?order=asc\u0026cursor=27212792528388096"
+    },
+    "succeeds": {
+      "href": "https://horizon-testnet.stellar.org/transactions?order=desc\u0026cursor=27212792528388096"
+    },
+    "transaction": {
+      "href": "https://horizon-testnet.stellar.org/transactions/a9f679bcd2f591659a937d76c70997e573cca8b7da1801eb2c3dc686a32d7c48"
+    }
+  },
+  "id": "a9f679bcd2f591659a937d76c70997e573cca8b7da1801eb2c3dc686a32d7c48",
+  "paging_token": "27212792528388096",
+  "successful": true,
+  "hash": "a9f679bcd2f591659a937d76c70997e573cca8b7da1801eb2c3dc686a32d7c48",
+  "ledger": 6335972,
+  "created_at": "2026-12-19T18:05:15Z",
+  "source_account": "GAQZRRDHWPXD33V437IRQHWCLLZNMEVHWIDNQMJK3MN2LISOCDZK3IOJ",
+  "source_account_sequence": "27211899175174146",
+  "fee_account": "GAQZRRDHWPXD33V437IRQHWCLLZNMEVHWIDNQMJK3MN2LISOCDZK3IOJ",
+  "fee_charged": "7533901",
+  "max_fee": "8667672",
+  "operation_count": 1,
+  "envelope_xdr": "AAAAAgAAAAAhmMRns+497rzf0Rgewlry1hKnsgbYMSrbG6WiThDyrQCEQhgAYK0UAAAAAgAAAAEAAAAAAAAAAAAAAABrJsiEAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAAB3wBYdwv87O0itdTOlPyLV5OL3zoATSwnaWeQ14PUXe4AAAAEc2VhbAAAAAQAAAASAAAAAAAAAAAhmMRns+497rzf0Rgewlry1hKnsgbYMSrbG6WiThDyrQAAAA0AAAAgS/XDXcQb2vgAkyuEUHAuR1FI68Q6Fc5p2ZPoGziZFqEAAAADAAAH6gAAAA0AAACBeyJhY2NvdW50IjoiR0FRWlJSREhXUFhEMzNWNDM3SVJRSFdDTExaTk1FVkhXSUROUU1KSzNNTjJMSVNPQ0RaSzNJT0oiLCJhbnN3ZXJzIjp7IjEyMyI6eyJraW5kIjoib3duLXdhbGxldCJ9fSwib3BlbmluZyI6e30sInYiOjF9AAAAAAAAAQAAAAAAAAAAAAAAAd8AWHcL/OztIrXUzpT8i1eTi986AE0sJ2lnkNeD1F3uAAAABHNlYWwAAAAEAAAAEgAAAAAAAAAAIZjEZ7PuPe6839EYHsJa8tYSp7IG2DEq2xulok4Q8q0AAAANAAAAIEv1w13EG9r4AJMrhFBwLkdRSOvEOhXOadmT6Bs4mRahAAAAAwAAB+oAAAANAAAAgXsiYWNjb3VudCI6IkdBUVpSUkRIV1BYRDMzVjQzN0lSUUhXQ0xMWk5NRVZIV0lETlFNSkszTU4yTElTT0NEWkszSU9KIiwiYW5zd2VycyI6eyIxMjMiOnsia2luZCI6Im93bi13YWxsZXQifX0sIm9wZW5pbmciOnt9LCJ2IjoxfQAAAAAAAAAAAAABAAAAAAAAAAIAAAAGAAAAAd8AWHcL/OztIrXUzpT8i1eTi986AE0sJ2lnkNeD1F3uAAAAFAAAAAEAAAAHRLnTHbzvPTxwNSBMiuOfoW1ON/fgs+6QQMpKRllb9DUAAAACAAAABgAAAAHfAFh3C/zs7SK11M6U/ItXk4vfOgBNLCdpZ5DXg9Rd7gAAABAAAAABAAAAAgAAAA8AAAAGTGF0ZXN0AAAAAAASAAAAAAAAAAAhmMRns+497rzf0Rgewlry1hKnsgbYMSrbG6WiThDyrQAAAAEAAAAGAAAAAd8AWHcL/OztIrXUzpT8i1eTi986AE0sJ2lnkNeD1F3uAAAAEAAAAAEAAAACAAAADwAAAARTZWFsAAAADQAAACBL9cNdxBva+ACTK4RQcC5HUUjrxDoVzmnZk+gbOJkWoQAAAAEACmxYAAAAAAAAAlQAAAAAAIRBtAAAAAFOEPKtAAAAQJqmM+MfLvO02KfR0bkwIelJG7CxMJl9I3X4EEZ3AXv+lDfkkbBikE6Djpjz69nJT8+1kKBlmFQAA2h1BvcBVwg=",
+  "result_xdr": "AAAAAABy9U0AAAAAAAAAAQAAAAAAAAAYAAAAAB33yIWD0EvFyK0x6PQAYeW1SAqMWEj4VNl8mwDe4x81AAAAAA==",
+  "fee_meta_xdr": "AAAAAgAAAAMAYK3hAAAAAAAAAAAhmMRns+497rzf0Rgewlry1hKnsgbYMSrbG6WiThDyrQAAABdIA2eAAGCtFAAAAAEAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABgreEAAAAAaybHTAAAAAAAAAABAGCt5AAAAAAAAAAAIZjEZ7PuPe6839EYHsJa8tYSp7IG2DEq2xulok4Q8q0AAAAXR38laABgrRQAAAABAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAwAAAAAAYK3hAAAAAGsmx0wAAAAA",
+  "memo_type": "none",
+  "signatures": [
+    "mqYz4x8u87TYp9HRuTAh6UkbsLEwmX0jdfgQRncBe/6UN+SRsGKQToOOmPPr2clPz7WQoGWYVAADaHUG9wFXCA=="
+  ],
+  "preconditions": {
+    "timebounds": {
+      "min_time": "0",
+      "max_time": "1797703812"
+    }
+  }
+}

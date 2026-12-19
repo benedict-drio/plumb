@@ -1,8 +1,9 @@
 // Lines + fees + opening balances -> each disposal's gain, by FIFO (¶9.3.3(3)) in dollars (¶9.1), and the
 // year's totals. Pure: no network. How each line moves holdings is in DECISIONS D-011.
 import { keyOf } from "./balances.ts";
+import { declaredCost } from "./declare.ts";
 import { figure } from "./figure.ts";
-import { replay, held, type AssetKey, type LotEvent } from "./lots.ts";
+import { replay, held, type AssetKey, type LotEvent, type OpeningLot } from "./lots.ts";
 import { parseDecimal, type Q } from "./q.ts";
 import type { Fees, Flag, Line, Move, Source } from "./types.ts";
 import { usdOf, type Market } from "./value.ts";
@@ -55,12 +56,23 @@ function eventsFor(l: Line, market: Market): LotEvent[] {
     case "borrow":
       // Borrowed units are valued at receipt (D-011); a later disposal of them measures its gain from there.
       return ins.map((m) => ({ kind: "acquire", asset: assetKey(m), stroops: m.stroops, costUsd: usdOf(m, l.at, market)?.usd ?? null, origin: "borrow", ref }));
-    case "repay":
     case "sent":
+      // A payment the holder declared is a disposal (¶7.1 #5); to their own wallet or a gift, the units just leave.
+      if (l.declared?.kind === "payment")
+        return outs.map((m, i): LotEvent => ({ kind: "dispose", asset: assetKey(m), stroops: m.stroops, proceedsUsd: outs.length === 1 ? l.usd : null, rate: rateOf(l), ref: i === 0 ? ref : `${ref}#${i}` }));
+      return outs.map((m) => ({ kind: "remove", asset: assetKey(m), stroops: m.stroops, ref }));
+    case "repay":
       return outs.map((m) => ({ kind: "remove", asset: assetKey(m), stroops: m.stroops, ref }));
     case "received":
-    case "created":
+    case "created": {
+      // The holder declared what was paid (¶9.3.1): naira at the CBN rate of that date.
+      const paid = l.declared && "naira" in l.declared ? declaredCost(l.declared, market.cbn) : null;
+      if (paid && ins.length === 1) {
+        const flags: Flag[] = paid.exact ? ["holder-declared"] : ["holder-declared", "no-cbn-rate-that-day"];
+        return [{ kind: "acquire", asset: assetKey(ins[0]), stroops: ins[0].stroops, costUsd: paid.usd, origin: "declared", ref, src: [paid.source], flags }];
+      }
       return ins.map((m) => ({ kind: "acquire", asset: assetKey(m), stroops: m.stroops, costUsd: null, origin: "receipt", ref }));
+    }
     case "unrecognised":
       return [
         ...outs.map((m): LotEvent => ({ kind: "remove", asset: assetKey(m), stroops: m.stroops, ref })),
@@ -75,7 +87,7 @@ export type GainsResult = { lines: Line[]; gainsKobo: bigint; lossesKobo: bigint
  * `opening`: balances at the year's start (null when history doesn't reach it). `live`: balances now, to
  * check that the replay accounts for every unit; an asset that doesn't match has its gains flagged.
  */
-export function computeGains(lines: Line[], fees: Fee[], opening: Map<AssetKey, bigint> | null, live: Map<AssetKey, bigint>, market: Market): GainsResult {
+export function computeGains(lines: Line[], fees: Fee[], opening: Map<AssetKey, bigint> | null, live: Map<AssetKey, bigint>, market: Market, declared: Map<AssetKey, OpeningLot[]> = new Map()): GainsResult {
   // Time order; a transaction's fee is charged before its operations.
   type Item = { at: string; order: number; id: string; ev: LotEvent[] };
   const items: Item[] = [
@@ -87,7 +99,7 @@ export function computeGains(lines: Line[], fees: Fee[], opening: Map<AssetKey, 
     // Two operations in the same second: Horizon's operation ids are in application order.
     return a.order === 1 && BigInt(a.id) !== BigInt(b.id) ? (BigInt(a.id) < BigInt(b.id) ? -1 : 1) : 0;
   });
-  const r = replay(items.flatMap((i) => i.ev), opening ?? new Map());
+  const r = replay(items.flatMap((i) => i.ev), opening ?? new Map(), declared);
 
   // Every unit accounted for? Only then can FIFO match units to their cost one by one.
   const assets = new Set([...live.keys(), ...r.holdings.keys()]);
@@ -106,6 +118,9 @@ export function computeGains(lines: Line[], fees: Fee[], opening: Map<AssetKey, 
     const sources: Source[] = [...(l.proceeds?.sources ?? [])];
     const flags: Flag[] = [];
     if (l.proceeds?.kind === "flagged") flags.push(...l.proceeds.flags);
+    // A cost the holder declared: its CBN rate is a source, and the gain is theirs to stand behind.
+    for (const f of g?.flags ?? []) flags.push(f);
+    for (const x of g?.src ?? []) if (!sources.some((y) => JSON.stringify(y) === JSON.stringify(x))) sources.push(x);
     if (!g || g.costUsd === null) flags.push(g?.unknown.includes("short") || assetsOut.some((a) => bad.has(a)) ? "holdings-unreconciled" : "cost-basis-unknown");
     else if (assetsOut.some((a) => bad.has(a))) flags.push("holdings-unreconciled");
     for (const ref of g?.refs ?? []) {

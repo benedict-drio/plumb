@@ -5,6 +5,7 @@
 // first. Its dollar gain is proceeds minus the consumed cost (¶9.1.2 Step 3), converted to naira at
 // the CBN rate on the disposal date (Step 4), rounded half up to the kobo once.
 import { add, div, mul, q, sub, toKobo, type Q } from "./q.ts";
+import type { Flag, Source } from "./types.ts";
 
 export type AssetKey = string; // "XLM" or "CODE:ISSUER"
 
@@ -14,14 +15,17 @@ export type CostOrigin =
   | "borrow" // received under a loan (¶7.2.6): valued at receipt (D-011)
   | "opening" // held at 1 January 2026: cost not read (before the statement's history)
   | "receipt" // received from another account, unclassified: cost unknown
-  | "unrecognised"; // moved by a contract Plumb doesn't classify: cost unknown
+  | "unrecognised" // moved by a contract Plumb doesn't classify: cost unknown
+  | "declared"; // the holder declared what was paid (engine/declare.ts): ¶9.3.1 at the CBN rate of that date
 
 /** `seq` is the acquisition order: FIFO takes the lowest first, and a returned deposit keeps its place. */
-export type Lot = { stroops: bigint; costUsd: Q | null; origin: CostOrigin; ref: string; seq: number };
+export type Lot = { stroops: bigint; costUsd: Q | null; origin: CostOrigin; ref: string; seq: number; src?: Source[]; flags?: Flag[] };
+/** A lot held at the year's start, as the holder declared it (oldest first). */
+export type OpeningLot = { stroops: bigint; costUsd: Q; src: Source[]; flags: Flag[] };
 
 export type LotEvent =
   // `key` set: the event happens inside that protocol position instead of the wallet.
-  | { kind: "acquire"; asset: AssetKey; stroops: bigint; costUsd: Q | null; origin: CostOrigin; ref: string; key?: string }
+  | { kind: "acquire"; asset: AssetKey; stroops: bigint; costUsd: Q | null; origin: CostOrigin; ref: string; key?: string; src?: Source[]; flags?: Flag[] }
   | { kind: "dispose"; asset: AssetKey; stroops: bigint; proceedsUsd: Q | null; rate: Q | null; ref: string; key?: string }
   | { kind: "remove"; asset: AssetKey; stroops: bigint; ref: string; key?: string } // sent, fee, repay: leaves holdings, no gain
   | { kind: "park"; asset: AssetKey; stroops: bigint; key: string; ref: string } // deposit into a protocol
@@ -38,6 +42,9 @@ export type Gain = {
   origins: CostOrigin[];
   /** Refs of the lots consumed: where the cost came from. */
   refs: string[];
+  /** Sources and flags the consumed lots carry (a declared cost: its CBN rate, and `holder-declared`). */
+  src: Source[];
+  flags: Flag[];
 };
 
 /** Takes `stroops` from the front of `lots` (FIFO); returns what was taken and the shortfall. */
@@ -62,8 +69,11 @@ function take(lots: Lot[], stroops: bigint): { taken: Lot[]; short: bigint } {
 
 export type LotResult = { gains: Map<string, Gain>; holdings: Map<AssetKey, Lot[]>; parked: Map<string, Lot[]> };
 
-/** Replays events in order. `opening` seeds each asset's first lot (held at the year's start). */
-export function replay(events: LotEvent[], opening: Map<AssetKey, bigint> = new Map()): LotResult {
+/**
+ * Replays events in order. `opening` seeds each asset's first lot (held at the year's start), with an
+ * unknown cost unless `declared` gives that holding's lots (which must add up to it: declare.ts checks).
+ */
+export function replay(events: LotEvent[], opening: Map<AssetKey, bigint> = new Map(), declared: Map<AssetKey, OpeningLot[]> = new Map()): LotResult {
   const holdings = new Map<AssetKey, Lot[]>();
   const parked = new Map<string, Lot[]>();
   const gains = new Map<string, Gain>();
@@ -76,12 +86,18 @@ export function replay(events: LotEvent[], opening: Map<AssetKey, bigint> = new 
     if (i < 0) lots.push(lot);
     else lots.splice(i, 0, lot);
   };
-  for (const [a, s] of opening) if (s > 0n) lotsOf(a).push({ stroops: s, costUsd: null, origin: "opening", ref: "opening", seq: seq++ });
+  for (const [a, s] of opening) {
+    if (s <= 0n) continue;
+    const lots = declared.get(a);
+    if (lots && lots.reduce((t, l) => t + l.stroops, 0n) === s) {
+      lots.forEach((l, i) => lotsOf(a).push({ stroops: l.stroops, costUsd: l.costUsd, origin: "declared", ref: `opening:${a}#${i + 1}`, seq: seq++, src: l.src, flags: l.flags }));
+    } else lotsOf(a).push({ stroops: s, costUsd: null, origin: "opening", ref: "opening", seq: seq++ });
+  }
 
   for (const e of events) {
     switch (e.kind) {
       case "acquire":
-        if (e.stroops > 0n) where(e.asset, e.key).push({ stroops: e.stroops, costUsd: e.costUsd, origin: e.origin, ref: e.ref, seq: seq++ });
+        if (e.stroops > 0n) where(e.asset, e.key).push({ stroops: e.stroops, costUsd: e.costUsd, origin: e.origin, ref: e.ref, seq: seq++, src: e.src, flags: e.flags });
         break;
       case "remove":
         take(where(e.asset, e.key), e.stroops);
@@ -107,7 +123,9 @@ export function replay(events: LotEvent[], opening: Map<AssetKey, bigint> = new 
         const costUsd = unknown.length ? null : taken.reduce((s, l) => add(s, l.costUsd!), q(0n));
         const gainUsd = costUsd && e.proceedsUsd ? sub(e.proceedsUsd, costUsd) : null;
         const gainKobo = gainUsd && e.rate ? toKobo(mul(gainUsd, e.rate)) : null;
-        gains.set(e.ref, { ref: e.ref, costUsd, gainUsd, gainKobo, unknown, origins: [...new Set(taken.map((l) => l.origin))], refs: [...new Set(taken.map((l) => l.ref))] });
+        const src = taken.flatMap((l) => l.src ?? []).filter((x, i, all) => all.findIndex((y) => JSON.stringify(y) === JSON.stringify(x)) === i);
+        const flags = [...new Set(taken.flatMap((l) => l.flags ?? []))];
+        gains.set(e.ref, { ref: e.ref, costUsd, gainUsd, gainKobo, unknown, origins: [...new Set(taken.map((l) => l.origin))], refs: [...new Set(taken.map((l) => l.ref))], src, flags });
         break;
       }
     }

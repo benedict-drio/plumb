@@ -2,7 +2,7 @@
 
 **Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.**
 
-Plumb reads a Stellar mainnet account's public history and computes its 2026 Nigerian virtual-asset tax statement under NRS Information Circular 2026/21, Soroban DeFi included. A Soroban contract on Stellar testnet seals each statement's fingerprint. Live at https://plumb-gray.vercel.app. Start with [README.md](README.md).
+Plumb reads a Stellar mainnet account's public history and computes its 2026 Nigerian virtual-asset tax statement under NRS Information Circular 2026/21, Soroban DeFi included. The account holder can answer the lines only they can settle and sign the statement; a Soroban contract on Stellar testnet stores that signature with the answers. Live at https://plumb-gray.vercel.app. Start with [README.md](README.md).
 
 ## Run and check
 
@@ -12,11 +12,11 @@ Node 26, pnpm 12. From the root:
 pnpm install
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm dev                                    # http://localhost:3000
-node engine/cli.ts <G… address> --verify    # recompute a statement from mainnet and read its seal
+node engine/cli.ts <G… address> --verify    # recompute a statement from mainnet (with the holder's sealed answers) and read its seal
 ```
 
 The contract: `cd contracts/seal && cargo test && stellar contract build` (soroban-sdk 30.1.0).
-Reading statements needs no keys; sealing needs `PLUMB_SEAL_CONTRACT` and `PLUMB_SEALER_SECRET` (`.env.example`).
+Nothing needs a key: a seal is signed by the account holder in their own wallet (D-022).
 
 ## Where things are
 
@@ -28,7 +28,7 @@ Reading statements needs no keys; sealing needs `PLUMB_SEAL_CONTRACT` and `PLUMB
 | `engine/statement.ts` | Builds a statement: Horizon history, classification, CBN rates, DEX prices, FIFO gains, fees, fingerprint |
 | `engine/classify.ts`, `protocols.ts` | Operations to lines; the Soroban contracts Plumb recognises (Blend, Aquarius, Soroswap, XOXNO), each function named from its deployed interface |
 | `src/` | Next.js 16 site (App Router, Cache Components): `/`, `/s/[address]` (the statement), `/verify` (check a handed statement) |
-| `contracts/seal/` | The seal contract: stores a fingerprint once, signed by Plumb's sealer; anyone can read it |
+| `contracts/seal/` | The seal contract: stores a fingerprint once with the holder's answers, only with the holder's signature (`require_auth`); anyone can read it |
 | `docs/DECISIONS.md` | Why each rule is what it is (D-001 onward); `docs/EVIDENCE.md` holds the claims table and the proofs, raw captures in `docs/evidence/` |
 | `docs/CONTEXT.md` | Verified facts about Horizon, Soroban RPC, the CBN API and the protocols, with the traps found |
 | `DATA_CONTRACTS.md` | The statement's shape as the site and the CLI consume it |

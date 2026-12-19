@@ -143,6 +143,7 @@
   .copy-btn:hover { text-decoration-color: var(--color-traced); }
   .stmt .total { margin-top: 0.75rem; font-family: var(--font-display); font-size: var(--text-figure); line-height: var(--text-figure--line-height); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
   .stmt .total-word { font-family: var(--font-text); font-size: var(--text-body); letter-spacing: 0; color: var(--color-text-muted); white-space: nowrap; }
+  .stmt .total-declared { margin-top: 0.35rem; font-family: var(--font-display); font-size: var(--text-h3); line-height: var(--text-h3--line-height); font-variant-numeric: lining-nums tabular-nums; }
   .stmt .total-flagged { margin-top: 0.35rem; font-family: var(--font-display); font-size: var(--text-h3); line-height: var(--text-h3--line-height); color: var(--color-flagged); font-variant-numeric: lining-nums tabular-nums; }
   .stmt .sum { margin-top: 0.6rem; color: var(--color-text-muted); max-width: 65ch; }
   .stmt .sum .gain-total { color: var(--color-text); }
@@ -170,6 +171,8 @@
   .stmt .seal-error { margin-top: 0.75rem; color: var(--color-danger); }
   .stmt .seal-head { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.3; }
   .stmt .seal-mark { width: 0.9rem; height: 1.15rem; flex: none; background: var(--color-traced); clip-path: polygon(50% 100%, 0 40%, 18% 0, 82% 0, 100% 40%); }
+  .stmt .seal-link { display: inline-flex; min-height: 2.75rem; align-items: center; margin-top: 0.25rem; text-decoration: underline; text-decoration-color: var(--color-traced); text-underline-offset: 4px; font-weight: 500; }
+  .stmt .seal-link:hover { text-decoration-thickness: 2px; }
   .stmt .seal-meta { margin-top: 0.25rem; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.5rem; font-family: var(--font-mono); font-size: var(--text-small); color: var(--color-text-muted); }
   .stmt .seal[data-state="sealed"] .seal-note { margin-top: 0.25rem; }
 
@@ -177,7 +180,7 @@
   .line {
     display: grid;
     grid-template-columns: var(--spacing-drop) minmax(0, 1fr);
-    grid-template-rows: [what] auto [value] auto [calc] auto [gain] auto [beside] auto [notes] auto [src] auto [end];
+    grid-template-rows: [what] auto [value] auto [calc] auto [gain] auto [declared] auto [beside] auto [notes] auto [src] auto [end];
     column-gap: 0.875rem;
     padding: 1.1rem 0 1.2rem;
     border-bottom: 1px solid var(--color-divider);
@@ -188,6 +191,8 @@
   .line .value { grid-row: value; margin-top: 0.2rem; font-family: var(--font-display); font-size: var(--text-line-figure); line-height: var(--text-line-figure--line-height); font-variant-numeric: lining-nums tabular-nums; }
   .line .value.nil { color: var(--color-text-muted); font-size: 1.25rem; }
   .line .calc { grid-row: calc; color: var(--color-text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .line .declared { grid-row: declared; margin-top: 0.25rem; color: var(--color-text-muted); overflow-wrap: anywhere; max-width: 65ch; }
+  .line .declared-word { color: var(--color-text); font-weight: 500; }
   .line .beside { grid-row: beside; margin-top: 0.25rem; color: var(--color-text-muted); overflow-wrap: anywhere; max-width: 65ch; }
   .line .gain { grid-row: gain; margin-top: 0.35rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .line .gain .gain-label { color: var(--color-text); font-weight: 500; }
@@ -215,6 +220,8 @@
   .drop .str { position: absolute; left: 50%; top: 0.8rem; bottom: 1.15rem; width: 2px; transform: translateX(-50%); background: var(--color-text); transform-origin: top; }
   .drop .knot { position: absolute; left: 50%; top: 0.55rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid var(--color-text); background: var(--color-surface); transform: translateX(-50%); }
   .drop .bob { position: absolute; left: 50%; bottom: 0.85rem; width: 0.9rem; height: 1.15rem; background: var(--color-traced); transform: translateX(-50%); clip-path: polygon(50% 100%, 0 40%, 18% 0, 82% 0, 100% 40%); }
+  /* declared: the string is whole, but its bob is hollow: it hangs from the holder's answer, not from the chain */
+  .line[data-declared] .drop .bob::after { content: ""; position: absolute; inset: 2px 2.5px 3.5px; background: var(--color-surface); clip-path: polygon(50% 100%, 0 40%, 18% 0, 82% 0, 100% 40%); }
   .line[data-flagged] .drop .str { bottom: 0.9rem; background: repeating-linear-gradient(var(--color-text) 0 5px, transparent 5px 9px); }
   .drop .tag { position: absolute; left: 50%; bottom: 0.2rem; width: 1rem; height: 0.7rem; background: var(--color-flagged); transform: translateX(-50%) skewY(-10deg); }
   .line:focus-within .str { background-color: var(--color-traced); }
@@ -271,4 +278,23 @@
   .reading-drop { position: relative; width: var(--spacing-drop); height: 5.5rem; margin-top: 1.5rem; }
   .reading-drop .str { position: absolute; left: 50%; top: 0; height: 4.4rem; width: 2px; background: var(--color-text); transform: translateX(-50%); transform-origin: top; }
   .reading-drop .bob { position: absolute; left: 50%; top: 4.3rem; width: 0.9rem; height: 1.15rem; margin-left: -0.45rem; background: var(--color-traced); clip-path: polygon(50% 100%, 0 40%, 18% 0, 82% 0, 100% 40%); }
+}
+
+@layer components {
+  /* the holder's answer sheet (D-022) */
+  .answer-q { margin-top: 1rem; padding: 1rem 0 0.5rem; border: 0; border-top: 1px solid var(--color-divider); min-width: 0; }
+  .answer-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.15rem 1rem; width: 100%; font-weight: 500; overflow-wrap: anywhere; }
+  .answer-date { color: var(--color-text-muted); font-size: var(--text-small); font-weight: 400; white-space: nowrap; }
+  .answer-choices { margin-top: 0.5rem; display: grid; gap: 0; }
+  .answer-choice { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 2.75rem; padding-block: 0.6rem; cursor: pointer; }
+  .answer-choice input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--color-traced); }
+  .answer-hint { color: var(--color-text-muted); font-size: var(--text-small); }
+  .answer-cost, .answer-lot { margin-top: 0.5rem; display: grid; gap: 0.75rem; }
+  .answer-tx { font-family: var(--font-mono); font-size: var(--text-small); }
+  .answer-manual > summary { display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 4px; }
+  .answer-draft { padding-top: 1.5rem; border-top: 1px solid var(--color-divider); }
+  @media (min-width: 40rem) {
+    .answer-cost { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 32rem; }
+    .answer-lot { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); max-width: 44rem; }
+  }
 }

@@ -47,7 +47,7 @@ export default function Home() {
             Handed a statement?
           </h2>
           <p className="mt-2 text-text-muted">
-            Each statement has a fingerprint. Sealing writes it to Plumb&rsquo;s contract on Stellar testnet, and anyone can recompute the statement from the chain and look the seal up.
+            Each statement has a fingerprint. The account holder can sign it, with their answers, in Plumb&rsquo;s contract on Stellar testnet, and anyone can recompute the statement from the chain and look the seal up.
           </p>
           <p className="mt-2">
             <Link className="inline-flex min-h-11 items-center underline decoration-traced underline-offset-4" href="/verify">

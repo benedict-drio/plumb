@@ -1,10 +1,10 @@
 [package]
 name = "plumb-seal"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
 license = "MIT"
-description = "Seals Plumb statement fingerprints so anyone can check a statement is the one Plumb computed"
+description = "Seals Plumb statement fingerprints, signed by the account holder, with the answers they were computed from"
 
 [lib]
 crate-type = ["cdylib"]

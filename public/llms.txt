@@ -2,7 +2,7 @@
 
 > Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.
 
-Plumb reads a Stellar mainnet account's public history and computes its 2026 Nigerian virtual-asset tax statement under NRS Information Circular 2026/21, Soroban DeFi included. Each line links to the transaction and the CBN rate it rests on; a figure that can't be traced carries a flag and its reason. A Soroban contract on Stellar testnet seals each statement's fingerprint, and anyone can recompute a statement from the chain. Built for Stellar Hacks: Full Orbit.
+Plumb reads a Stellar mainnet account's public history and computes its 2026 Nigerian virtual-asset tax statement under NRS Information Circular 2026/21, Soroban DeFi included. Each line links to the transaction and the CBN rate it rests on; a figure that can't be traced carries a flag and its reason. The account holder can answer what only they know (own wallet or payment, what was paid) and sign the statement with the account's key; a Soroban contract on Stellar testnet stores the signature with the answers, and anyone can recompute a statement from the chain. Built for Stellar Hacks: Full Orbit.
 
 ## Pages
 
@@ -16,7 +16,7 @@ Plumb reads a Stellar mainnet account's public history and computes its 2026 Nig
 - [Notes for agents](https://github.com/benedict-drio/plumb/blob/main/AGENTS.md): how to run, test and verify; where the claim is enforced in code
 - [Claims and proofs](https://github.com/benedict-drio/plumb/blob/main/docs/EVIDENCE.md): every public sentence with its evidence
 - [Decisions](https://github.com/benedict-drio/plumb/blob/main/docs/DECISIONS.md): why each rule is what it is
-- Seal contract on Stellar testnet: CAA2LESSKNVM5K7VGJVXYP3UXKFV3MU2LSDJY7M2JVPFYPN4N7CLCSQW
+- Seal contract on Stellar testnet: CDPQAWDXBP6OZ3JCWXKM5FH4RNLZHC67HIAE2LBHNFTZBV4D2RO64KWT (sealed only by the account holder)
 - Recompute: `git clone https://github.com/benedict-drio/plumb && cd plumb && pnpm install && node engine/cli.ts <address> --verify`
 
 ## Limits

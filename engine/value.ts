@@ -31,6 +31,8 @@ export function usdOf(m: Move, at: string, market: Market): { usd: Q; source: So
  * received asset at the day's Stellar DEX close (D-008).
  */
 function measured(l: Line): Move | undefined {
+  // A payment the holder declared (¶7.1 #5): the units given, at their market value that day.
+  if (l.kind === "sent" && l.declared?.kind === "payment") return l.moves.find((m) => m.dir === "out");
   if (l.kind !== "swap") return undefined;
   // A swap inside a protocol position is measured on its own legs, never on wallet moves beside it.
   const legs = l.moves.some((m) => m.where === "position") ? l.moves.filter((m) => m.where === "position") : l.moves;
@@ -42,18 +44,18 @@ export function valueLine(l: Line, market: Market): Line {
   const m = measured(l);
   const tx: Source = { kind: "tx", hash: l.tx, op: l.id };
   if (!m) return { ...l, proceeds: figure(null, [tx], ["not-yet-classified"]) };
-  const flags: Flag[] = [];
+  const flags: Flag[] = l.declared ? ["holder-declared"] : [];
   const sources: Source[] = [tx];
   const v = usdOf(m, l.at, market);
-  if (!v) return { ...l, proceeds: figure(null, [tx], ["no-price"]) };
+  if (!v) return { ...l, proceeds: figure(null, [tx], [...flags, "no-price"]) };
   sources.push(v.source);
   const rate = rateForDate(market.cbn, watDate(l.at));
-  if (!rate) return { ...l, usd: v.usd, proceeds: figure(null, sources, ["no-cbn-rate-that-day"]) };
+  if (!rate) return { ...l, usd: v.usd, proceeds: figure(null, sources, [...flags, "no-cbn-rate-that-day"]) };
   if (!rate.exact) flags.push("no-cbn-rate-that-day");
   sources.push({ kind: "cbn", date: rate.date, rate: rate.rate });
   const kobo = toKobo(mul(v.usd, parseDecimal(rate.rate)));
   // A stablecoin given up is measured against its peg (¶9.5(1)).
-  const para = l.moves.some((x) => x.dir === "out" && isUsdc(x) && (x.where === "position" || !l.moves.some((y) => y.where === "position"))) ? "9.5(1)" : l.para;
+  const para = l.kind === "swap" && l.moves.some((x) => x.dir === "out" && isUsdc(x) && (x.where === "position" || !l.moves.some((y) => y.where === "position"))) ? "9.5(1)" : l.para;
   return { ...l, para, usd: v.usd, proceeds: figure(kobo, sources, flags) };
 }
 

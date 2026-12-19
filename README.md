@@ -2,29 +2,29 @@
 
 **Every naira on the statement traces to a Stellar transaction or a CBN rate, and any figure that can't is flagged.**
 
-Plumb reads a Stellar mainnet account's public history (up to 10,000 operations in 2026; see [Limits](#limits)) and produces its 2026 Nigerian virtual-asset tax statement under the Nigeria Revenue Service's Information Circular 2026/21, Soroban DeFi included. A small Soroban contract seals each statement's fingerprint, so anyone handed a statement can check that it's the one Plumb computed. Anyone can recompute it from the chain with one command.
+Plumb reads a Stellar mainnet account's public history (up to 10,000 operations in 2026; see [Limits](#limits)) and produces its 2026 Nigerian virtual-asset tax statement under the Nigeria Revenue Service's Information Circular 2026/21, Soroban DeFi included. Some lines only the account holder can settle, like whether a transfer went to their own wallet or what they paid for a holding. The holder answers them and signs the statement with the account's own key; a small Soroban contract stores that signature with the answers, so anyone handed the statement can check it. Anyone can recompute it from the chain with one command.
 
 - **Live:** [plumb-gray.vercel.app](https://plumb-gray.vercel.app)
 - **Example statement:** [XOXNO Accumulator](https://plumb-gray.vercel.app/s/GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP), an account XOXNO publishes on xoxno.com ([D-010](docs/DECISIONS.md))
-- **Seal contract (Stellar testnet):** [`CAA2LESSKNVM5K7VGJVXYP3UXKFV3MU2LSDJY7M2JVPFYPN4N7CLCSQW`](https://stellar.expert/explorer/testnet/contract/CAA2LESSKNVM5K7VGJVXYP3UXKFV3MU2LSDJY7M2JVPFYPN4N7CLCSQW)
+- **Seal contract (Stellar testnet):** [`CDPQAWDXBP6OZ3JCWXKM5FH4RNLZHC67HIAE2LBHNFTZBV4D2RO64KWT`](https://stellar.expert/explorer/testnet/contract/CDPQAWDXBP6OZ3JCWXKM5FH4RNLZHC67HIAE2LBHNFTZBV4D2RO64KWT), sealed only by the account holder ([D-022](docs/DECISIONS.md))
 
 Built for Stellar Hacks: Full Orbit. Nothing on the site is a mockup: every value is read from Horizon, Soroban RPC, the CBN or the seal contract.
 
 ## Check it without trusting this README
 
-**1. Open the example statement.** Every line links to its transaction on stellar.expert, and every naira value names its sources: the price and the CBN rate date. A figure Plumb can't trace carries a flag and the reason, such as `no-price` (the asset had no Stellar DEX trades that day) or `cost-basis-unknown` (the units were bought before 2026).
+**1. Open the example statement.** Every line links to its transaction on stellar.expert, and every naira value names its sources: the price and the CBN rate date. A figure Plumb can't trace carries a flag and the reason, such as `no-price` (the asset had no Stellar DEX trades that day) or `cost-basis-unknown` (the units were bought before 2026). A line the holder answered is marked `holder-declared`: it is their word, not the chain's.
 
 **2. Recompute it from the chain.** The engine is plain TypeScript, the same code the site runs:
 
 ```sh
 git clone https://github.com/benedict-drio/plumb && cd plumb
 pnpm install
-node engine/cli.ts GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP --verify
+node engine/cli.ts GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP
 ```
 
-It prints the statement, its fingerprint, and the seal it finds for that fingerprint in the contract. On 2026-12-19 the site sealed this account's statement (fingerprint `4ceb17c0…5f4b`, [tx `104781…eb47`](https://stellar.expert/explorer/testnet/tx/1047815367ffdd5d9d6cf23b5fba1c21ee59ff0eafc95c087dc9e5792347eb47), testnet ledger 6,330,098), and the CLI recomputed the same fingerprint and read that seal back ([E-014](docs/EVIDENCE.md)). The account still trades, so its 2026 statement changes until the year closes; a later run gives a new fingerprint, which no one has sealed yet.
+It prints the statement and its fingerprint, the same one the site shows. If the holder has signed answers, the CLI reads them from the seal contract and applies them (`--no-answers` leaves them out). The example is XOXNO's account, so only XOXNO could sign it, and it is unsealed. The account still trades, so its 2026 statement and fingerprint change until the year closes.
 
-**3. Check a statement you were handed.** In the browser, [plumb-gray.vercel.app/verify](https://plumb-gray.vercel.app/verify) takes the address and the fingerprint printed on the statement, recomputes it and reads the seal. Without trusting Plumb's server, `--fingerprint <hex>` does the same from your own clone. Exit status: 0 sealed and matching, 2 not sealed or not matching, 1 error.
+**3. Check a statement you were handed.** In the browser, [plumb-gray.vercel.app/verify](https://plumb-gray.vercel.app/verify) takes the address and the fingerprint printed on the statement, reads the seal, and recomputes the statement with the answers the holder sealed with it. Without trusting Plumb's server, `--fingerprint <hex>` does the same from your own clone. Exit status: 0 sealed by the holder and matching, 2 not sealed, not the holder's, or not matching, 1 error.
 
 ## What it does
 
@@ -35,6 +35,7 @@ It prints the statement, its fingerprint, and the seal it finds for that fingerp
   - Naira values use the CBN's official rate for the day (NFEM `weightedAvgRate`).
   - On a weekend or holiday there's no CBN rate, so Plumb uses the last rate before it and flags the line.
 - **Gains:** computed first-in, first-out (¶9.3.3(3)) where the cost of the units given up is known, and flagged where it isn't.
+- **The holder's answers:** on an answer sheet, the holder says what each transfer was and what they paid. Each answer applies a paragraph of the circular: own wallet, not a disposal (¶7.2.2); a payment, a disposal at market value (¶7.1 #5); a gift (¶7.1 #15); bought for naira, at the CBN rate of the purchase date (¶9.3.1). Holdings on 1 January get their cost the same way, so their gains can be computed. Answered lines stay flagged `holder-declared` and are drawn differently.
 - **Soroban DeFi:**
   - Blend pools, and the swap routers of Aquarius, Soroswap and XOXNO Swap, are read from the account's own asset changes.
   - A swap is a disposal.
@@ -45,8 +46,8 @@ It prints the statement, its fingerprint, and the seal it finds for that fingerp
   - Two worked examples from the circular are permanent tests.
 - **Fingerprint:** a SHA-256 of the whole statement (everything except when it was read), engine version included, so a change to the rules can't pass for the same statement ([D-012](docs/DECISIONS.md)).
 - **Seal:**
-  - [`contracts/seal`](contracts/seal) stores a fingerprint once, signed by Plumb's sealer, and anyone can read it.
-  - The site shows the transaction and the value read back from the contract, not the value it sent ([E-009](docs/EVIDENCE.md)).
+  - [`contracts/seal`](contracts/seal) stores a fingerprint once, with the answers it was computed from, and only with the account holder's signature (`require_auth`). Plumb holds no key that can seal. A seal by any other key is refused on-chain ([E-016](docs/EVIDENCE.md)).
+  - The holder signs with Freighter, or any wallet or the Stellar CLI that signs a transaction XDR. The site checks the signed transaction seals exactly these answers, sends it, and shows the value read back from the contract.
 
 ## Evidence
 
@@ -58,7 +59,8 @@ It prints the statement, its fingerprint, and the seal it finds for that fingerp
 | E-011 | DeFi routers and pools classified; the first gain checked by hand | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | E-012 | One computation served to every production instance from a shared cache | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | E-013 | Home page: the claim and a real statement's lines in the first HTML; every figure traced or flagged | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
-| E-014 | The example statement sealed under engine 0.3.0; the CLI recomputes it and finds the seal | [tx JSON](docs/evidence/E-014-seal-tx-2026-12-19.json), [CLI output](docs/evidence/E-014-cli-verify-2026-12-19.txt) |
+| E-014 | Under the first contract (v1, sealed by Plumb's key): the example statement sealed, and the CLI found the seal | [tx JSON](docs/evidence/E-014-seal-tx-2026-12-19.json), [CLI output](docs/evidence/E-014-cli-verify-2026-12-19.txt) |
+| E-016 | The holder-signed contract (v2): a seal signed by another key is refused on-chain; the site's seal path prepares, refuses forged and tampered signatures, seals the holder's and reads it back | [docs/evidence](docs/evidence/E-016-holder-seal-2026-12-19.md) |
 
 Every public sentence is listed with its proof in the claims table in [docs/EVIDENCE.md](docs/EVIDENCE.md). The reasons behind each rule are in [docs/DECISIONS.md](docs/DECISIONS.md). The data contract between the engine and the site is in [DATA_CONTRACTS.md](DATA_CONTRACTS.md).
 
@@ -67,7 +69,8 @@ Every public sentence is listed with its proof in the claims table in [docs/EVID
 - **Advice:** Plumb computes under the circular; it doesn't advise.
 - **Testnet:** seals are on Stellar testnet. A testnet reset erases them, which is why the transactions are also saved in `docs/evidence/`.
 - **Prices:** the NRS hasn't yet published the list of approved price aggregators that the circular's paragraph 9.2(2) requires. Plumb names its price source, the Stellar DEX, and labels it as pending that list.
-- **Cost basis:** holdings bought before 2026 have no cost on the statement, so their gains are flagged, not computed. On the example account, 11 of 13 disposals are flagged this way.
+- **Cost basis:** holdings bought before 2026 have no cost on the statement unless the holder declares one, so their gains are flagged, not computed. On the example account, 11 of 13 disposals are flagged this way. A declared cost needs a CBN rate for its purchase date, which Plumb can read from 2 December 2024.
+- **The holder's answers** are the holder's word. The signature proves the answers came from whoever controls the account's key; it doesn't prove they're true.
 - **DeFi:**
   - Contracts Plumb doesn't recognise are listed and flagged `not-yet-classified`.
   - Pool shares aren't recorded, and yield isn't separated from a withdrawal.
@@ -85,7 +88,7 @@ pnpm dev          # http://localhost:3000
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
-Sealing from a local copy needs `PLUMB_SEAL_CONTRACT` and `PLUMB_SEALER_SECRET` (see `.env.example`). Reading statements, and the CLI, need no keys. The contract builds with `stellar contract build` in `contracts/seal` (Rust 1.100, soroban-sdk 30.1).
+Nothing needs a key: statements, the CLI and the seal panel read public sources, and a seal is signed by the account holder in their own wallet. The contract builds with `stellar contract build` in `contracts/seal` (Rust 1.100, soroban-sdk 30.1).
 
 | Path | What |
 | --- | --- |

@@ -52,7 +52,9 @@ type Line = {
   usd: Q | null;           // the exact USD value the proceeds were computed from
   costUsd: Q | null;       // dollar cost of the units given up, FIFO (¶9.3.3(3)); null when unknown
   gain: Figure | null;     // naira gain (negative = loss) for a disposal: (usd − costUsd) × the CBN rate (¶9.1.2 Steps 3–4)
-  flags: Flag[];           // flags on the line itself (e.g. "payment-or-own-wallet")
+  flags: Flag[];           // flags on the line itself (e.g. "payment-or-own-wallet"; "holder-declared" once the holder answered it)
+  counterparty?: string;   // for a transfer: the other account
+  declared?: Answer;       // the holder's answer, when the line has one (see Declarations)
 };
 ```
 
@@ -69,7 +71,9 @@ type Statement = {
   engine: string;          // the engine version that computed it ("0.3.0"); part of the fingerprint (D-012)
   account: string; year: 2026;
   lines: Line[];
-  totals: { proceedsKobo: bigint; gainsKobo: bigint; lossesKobo: bigint; unknownGains: number; flagged: number; lines: number };
+  totals: { proceedsKobo: bigint; gainsKobo: bigint; lossesKobo: bigint; unknownGains: number; flagged: number; declared: number; lines: number };
+  opening: { asset: string; stroops: bigint }[] | null; // holdings at 1 January 2026; null when history doesn't reach it
+  declarations: Declarations | null; // the holder's answers it was computed with
   fees: { stroops: bigint; transactions: number; failed: number }; // network fees paid in the year, failed transactions included
   coverage: { from: string; to: string; complete: boolean };
   readAt: string;          // when the sources were read (not part of the fingerprint)
@@ -82,8 +86,26 @@ Recompute from the chain with `node engine/cli.ts <G… or M…> [--verify] [--f
 
 ## Seal
 
-The seal contract (`contracts/seal`) stores, per fingerprint, the account, the year, and the ledger sequence and close time at which it was sealed. Only the sealer set at deployment can seal; a fingerprint is sealed once and the first seal stands. The app shows the value **read back from the contract**, never the value it sent, plus the transaction hash when this request wrote the seal (`tx` is `null` on a later read: the contract does not store it).
+The seal contract (`contracts/seal`, D-022) stores, per fingerprint, the **holder** who signed it, the year, the **declarations** (the holder's answers, canonical JSON) and the ledger sequence and close time at which it was sealed. `seal(holder, fingerprint, year, declarations)` requires the holder's authorisation; nobody, Plumb included, can seal in another account's name. A fingerprint is sealed once and the first seal stands; `latest(holder)` gives the holder's most recent seal. The app shows the value **read back from the contract**, never the value it sent, plus the transaction hash when this request wrote the seal (`tx` is `null` on a later read: the contract does not store it). A seal is valid for a statement only when `holder` is the statement's account and recomputing with its declarations gives its fingerprint.
 
 ```ts
-type Seal = { fingerprint: string; account: string; year: number; ledger: number; sealedAt: string; contract: string; network: "testnet"; tx: string | null };
+type Seal = { fingerprint: string; holder: string; year: number; declarations: string; ledger: number; sealedAt: string; contract: string; network: "testnet"; tx: string | null };
 ```
+
+## Declarations
+
+The holder's answers (`engine/declare.ts`), part of the statement and so of its fingerprint:
+
+```ts
+type Declarations = {
+  v: 1;
+  account: string;
+  answers: Record<string /* operation id */, Answer>;
+  opening: Record<string /* "XLM" or "CODE:ISSUER" */, { units: string; naira: string; date: string }[]>; // FIFO order
+};
+type Answer =
+  | { kind: "own-wallet" } | { kind: "payment" } | { kind: "gift" }       // on a transfer sent: ¶7.2.2, ¶7.1 #5, ¶7.1 #15
+  | { kind: "bought" | "own-wallet"; naira: string; date: string };      // on a transfer received: ¶9.3.1 (¶7.2.2)
+```
+
+A declared cost is the naira paid at the CBN rate of its date (¶9.3.1). Every line or gain that rests on an answer carries the flag `holder-declared`. Answers that don't fit the statement (a line that isn't there, a purchase after the receipt, opening lots that don't add up to the holding) are refused with the reason.

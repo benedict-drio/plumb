@@ -1,21 +1,31 @@
 // Recompute a Plumb statement from the chain, and check its seal. No account, no key, no Plumb server:
 // Horizon, the CBN and Stellar testnet are read directly.
 //
-//   node engine/cli.ts <G… or M… address>              the 2026 statement and its fingerprint
+//   node engine/cli.ts <G… or M… address>              the 2026 statement and its fingerprint, with the
+//                                                     answers the holder last sealed (if any)
 //   node engine/cli.ts <address> --verify             … and whether that fingerprint is sealed
-//   node engine/cli.ts <address> --fingerprint <hex>  check a fingerprint you were handed
+//   node engine/cli.ts <address> --fingerprint <hex>  check a fingerprint you were handed, with the
+//                                                     answers its seal holds
+//   node engine/cli.ts <address> --no-answers         ignore the holder's answers
 //   node engine/cli.ts <address> --json               the statement as JSON (bigints as strings)
 import { FLAGS, type Flag, type Line, type Statement } from "./types.ts";
-import { buildStatement, ENGINE_VERSION, StatementError } from "./statement.ts";
-import { isFingerprint, readSeal, SEAL_CONTRACT } from "./seal.ts";
+import { finish, readBasis, ENGINE_VERSION, StatementError } from "./statement.ts";
+import { isFingerprint, readLatest, readSeal, SEAL_CONTRACT } from "./seal.ts";
+import { DeclarationError, parse, type Declarations } from "./declare.ts";
 import { memoryCache } from "./http.ts";
 
 const USAGE = `Plumb ${ENGINE_VERSION}: recompute a 2026 statement under NRS Circular 2026/21 from Stellar mainnet.
 
-usage: node engine/cli.ts <G… or M… address> [--verify] [--fingerprint <hex>] [--json]
+usage: node engine/cli.ts <G… or M… address> [--verify] [--fingerprint <hex>] [--no-answers] [--json]
 
-  --verify            also look the fingerprint up in Plumb's seal contract (Stellar testnet)
-  --fingerprint <hex> check a fingerprint you were handed against this recompute and the contract
+By default the statement uses the answers the account holder last sealed in Plumb's seal contract
+(Stellar testnet), if there are any: what a transfer was, what was paid. Each one stays flagged
+holder-declared.
+
+  --verify            also look the fingerprint up in the seal contract
+  --fingerprint <hex> check a fingerprint you were handed: recompute with the answers its seal
+                      holds, then compare
+  --no-answers        compute from the chain alone, without the holder's answers
   --json              print the statement as JSON
 
 Exit status: 0 done (and sealed, when checking); 1 error; 2 not sealed, or a handed fingerprint
@@ -64,7 +74,7 @@ function print(s: Statement): void {
   out.push(`Disposal proceeds  ${naira(s.totals.proceedsKobo)}  (${disposals.length} disposals)`);
   out.push(`Net gain           ${naira(s.totals.gainsKobo + s.totals.lossesKobo)}  (computed on ${disposals.length - s.totals.unknownGains} of ${disposals.length})`);
   out.push(`Network fees       ${units(s.fees.stroops)} XLM over ${s.fees.transactions} transactions (${s.fees.failed} failed)`);
-  out.push(`Lines              ${s.totals.lines}, ${s.totals.flagged} flagged`);
+  out.push(`Lines              ${s.totals.lines}, ${s.totals.flagged} flagged (${s.totals.declared} answered by the holder)`);
   if (disposals.length) {
     out.push("", "Disposals");
     for (const l of disposals) {
@@ -103,17 +113,37 @@ async function main(argv: string[]): Promise<number> {
     return 1;
   }
   const verify = args.includes("--verify") || handed !== undefined;
+  const noAnswers = args.includes("--no-answers");
   const address = args.find((a, i) => !a.startsWith("--") && !(fi >= 0 && i === fi + 1));
   if (!address) {
     console.error(USAGE);
     return 1;
   }
 
+  const log = json ? console.error : console.log;
   let s: Statement;
   try {
-    s = await buildStatement(address, { cache: memoryCache(600_000) });
+    const basis = await readBasis(address, { cache: memoryCache(600_000) });
+    // The holder's answers: from the seal handed over, or the holder's latest seal.
+    let decl: Declarations | null = null;
+    if (!noAnswers) {
+      const seal = handed ? await readSeal(handed).catch(() => null) : await readLatest(basis.account).catch((e) => {
+        log(`Couldn't read the holder's answers from the seal contract (${e instanceof Error ? e.message : String(e)}); computing without them.`);
+        return null;
+      });
+      if (seal && seal.holder !== basis.account) {
+        log(wrap(`The seal for ${seal.fingerprint.slice(0, 16)}… was signed by ${seal.holder}, not by ${basis.account}: it isn't this account's statement.`, ""));
+        return 2;
+      }
+      if (seal && seal.declarations) {
+        decl = parse(seal.declarations);
+        log(wrap(`Using the holder's answers sealed at testnet ledger ${seal.ledger} (${seal.sealedAt}): ${Object.keys(decl.answers).length} lines, ${Object.keys(decl.opening).length} opening holdings. Run with --no-answers to leave them out.`, ""));
+        log("");
+      }
+    }
+    s = await finish(basis, decl);
   } catch (e) {
-    console.error(e instanceof StatementError ? e.message : `Failed: ${e instanceof Error ? e.message : String(e)}`);
+    console.error(e instanceof StatementError || e instanceof DeclarationError ? e.message : `Failed: ${e instanceof Error ? e.message : String(e)}`);
     return 1;
   }
   if (json) console.log(JSON.stringify(s, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2));
@@ -121,7 +151,6 @@ async function main(argv: string[]): Promise<number> {
   if (!verify) return 0;
 
   const target = handed ?? s.fingerprint;
-  const log = json ? console.error : console.log;
   log("");
   if (handed && handed !== s.fingerprint) {
     log(wrap(`The fingerprint you were handed (${handed.slice(0, 16)}…) is not what this recompute gives (${s.fingerprint.slice(0, 16)}…). Either the statement was changed, the account has moved since it was computed, or another engine version computed it.`, ""));
@@ -132,7 +161,11 @@ async function main(argv: string[]): Promise<number> {
       log(wrap(`Not sealed: Plumb's contract ${SEAL_CONTRACT} (testnet) holds no seal for ${target.slice(0, 16)}….`, "  "));
       return 2;
     }
-    log(wrap(`Sealed on Stellar testnet: ledger ${seal.ledger}, ${seal.sealedAt}, for account ${seal.account}, year ${seal.year}.`, "  "));
+    log(wrap(`Sealed on Stellar testnet by the account holder ${seal.holder}: ledger ${seal.ledger}, ${seal.sealedAt}, year ${seal.year}.`, "  "));
+    if (seal.holder !== s.account) {
+      log(wrap(`But the holder who signed isn't ${s.account}: this seal isn't for this account.`, "  "));
+      return 2;
+    }
     log(`Contract ${seal.contract}`);
     return handed && handed !== s.fingerprint ? 2 : 0;
   } catch (e) {

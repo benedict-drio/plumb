@@ -1,4 +1,5 @@
 // The data seam between the engine and everything that shows its output. Explained in DATA_CONTRACTS.md.
+import type { Answer, Declarations } from "./declare.ts";
 import type { Q } from "./q.ts";
 
 export type Source =
@@ -49,6 +50,10 @@ export const FLAGS = {
     reason: "This kind of operation isn't classified by the engine yet.",
     settle: "Classifying this kind of operation, which Plumb's engine doesn't do yet.",
   },
+  "holder-declared": {
+    reason: "The account holder answered this: what the transfer was, or what they paid. The chain doesn't show it; the answer is the holder's, signed with the account's own key when sealed.",
+    settle: "The holder's own records of the transfer or purchase.",
+  },
   "history-incomplete": {
     reason: "Horizon's public history doesn't reach back to the start of 2026 for this account.",
     settle: "The account's earlier history from another archive.",
@@ -79,6 +84,8 @@ export type Line = {
   protocol: string | null;
   /** The pool or protocol position the units moved into or out of, when it is a contract of its own; holdings are parked under it. */
   position?: string;
+  /** For a transfer: the other account. */
+  counterparty?: string;
   moves: Move[];
   treatment: "disposal" | "not-taxable" | "unclassified";
   para: string | null;
@@ -89,6 +96,8 @@ export type Line = {
   /** Naira gain (negative: a loss), ¶9.1.2 Steps 3–4. Disposals only. */
   gain: Figure | null;
   flags: Flag[];
+  /** The holder's answer, when this line has one (engine/declare.ts). */
+  declared?: Answer;
 };
 
 /** Network fees this account paid in the year (failed transactions included). In XLM: no naira value is put on them. */
@@ -107,8 +116,14 @@ export type Statement = {
     lossesKobo: bigint;
     unknownGains: number;
     flagged: number;
+    /** Lines whose treatment or cost comes from the holder's answers. */
+    declared: number;
     lines: number;
   };
+  /** Holdings at 1 January 2026, rebuilt from history; null when history doesn't reach it. */
+  opening: { asset: string; stroops: bigint }[] | null;
+  /** The holder's answers this statement was computed with; null for none. */
+  declarations: Declarations | null;
   fees: Fees;
   coverage: { from: string; to: string; complete: boolean };
   readAt: string;
@@ -116,5 +131,8 @@ export type Statement = {
   fingerprint: string;
 };
 
-/** A seal as the contract holds it (read back, never what was sent). `tx` is known only to the call that wrote it. */
-export type Seal = { fingerprint: string; account: string; year: number; ledger: number; sealedAt: string; contract: string; network: "testnet"; tx: string | null };
+/**
+ * A seal as the contract holds it (read back, never what was sent): the holder's signature over a
+ * fingerprint, with the answers it was computed from. `tx` is known only to the call that wrote it.
+ */
+export type Seal = { fingerprint: string; holder: string; year: number; declarations: string; ledger: number; sealedAt: string; contract: string; network: "testnet"; tx: string | null };

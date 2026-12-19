@@ -1,44 +1,61 @@
-// Server side of the seal: reads the contract for this statement's fingerprint, then shows the seal
-// or offers to write it. Streams after the statement, so a slow testnet never holds the figures back.
-import { cacheLife } from "next/cache";
-import type { Seal } from "../../../engine/types";
-import { readSeal, sealConfig } from "@/lib/seal";
-import { sealStatement } from "@/app/s/[address]/actions";
-import { SealDetails, SealForm } from "./seal-form";
+// The statement's seal, as the holder left it: signed (and still this statement), signed for an earlier
+// state of the account, or not signed, with the way in for the holder. Server-rendered.
+import Link from "next/link";
+import type { Seal, Statement } from "../../../engine/types";
+import { utcStamp } from "@/lib/format";
+import { SealDetails } from "./seal-form";
 
-export type Read = { ok: true; seal: Seal | null } | { ok: false };
-
-/** The contract's seal for a fingerprint, read through a short cache; `ok: false` when the contract didn't answer. */
-export async function cachedSeal(contractId: string, fingerprint: string): Promise<Read> {
-  "use cache";
-  cacheLife("seconds");
-  try {
-    return { ok: true, seal: await readSeal({ contractId, secret: null }, fingerprint) };
-  } catch (e) {
-    console.error("seal read failed", e);
-    return { ok: false };
-  }
+/** Lines only the holder can settle: transfers to or from another account, and the cost of holdings on 1 January. */
+export function questionCount(s: Statement): number {
+  return s.lines.filter((l) => l.kind === "sent" || l.kind === "received" || l.kind === "created").length;
 }
 
-export async function SealPanel({ account, fingerprint }: { account: string; fingerprint: string }) {
-  const cfg = sealConfig();
-  if (!cfg) return null;
-  const read = await cachedSeal(cfg.contractId, fingerprint);
-  if (read.ok && read.seal) return <SealDetails seal={read.seal} />;
-  if (!cfg.secret) {
-    return (
-      <p className="seal seal-note" data-state="unsealed">
-        {read.ok ? "Not sealed: this deployment reads seals but can't write them." : "The seal contract on Stellar testnet didn't answer, so this statement's seal can't be shown right now."}
-      </p>
-    );
-  }
-  return <SealForm account={account} fingerprint={fingerprint} action={sealStatement} />;
-}
-
-export function SealPending() {
+function Answer({ account, label }: { account: string; label: string }) {
   return (
-    <p className="seal seal-note" data-state="checking" aria-busy="true">
-      Checking Plumb&rsquo;s seal contract on Stellar testnet…
-    </p>
+    <Link href={`/s/${account}/answer`} className="seal-link">
+      {label}
+    </Link>
+  );
+}
+
+export function HolderSeal({ statement: s, seal, stale }: { statement: Statement; seal: Seal | null | "unread"; stale?: string }) {
+  const n = questionCount(s);
+  const held = s.opening?.filter((o) => o.stroops > 0n).length ?? 0;
+  const ask = n || held ? "Hold this account? Answer and sign" : null;
+  const what = [n ? `${n} transfers to or from other accounts` : "", held ? `the cost of ${held} holdings on 1 January` : ""].filter(Boolean).join(", and ");
+  if (seal === "unread")
+    return (
+      <div className="seal" data-state="unsealed">
+        <p className="seal-note">Plumb&rsquo;s seal contract on Stellar testnet didn&rsquo;t answer in time, so any answers the holder signed aren&rsquo;t applied here. Reload in a minute.</p>
+      </div>
+    );
+  if (!seal)
+    return (
+      <div className="seal" data-state="unsealed">
+        <p className="seal-head">Not signed by the account holder</p>
+        <p className="seal-note">Computed from the chain alone. Only the holder can sign this statement, with the account&rsquo;s own key, and only they can answer what the chain doesn&rsquo;t show{what ? `: ${what}` : ""}.</p>
+        {ask ? <Answer account={s.account} label={ask} /> : null}
+      </div>
+    );
+  if (stale)
+    return (
+      <div className="seal" data-state="unsealed">
+        <p className="seal-head">The holder&rsquo;s signed answers no longer fit</p>
+        <p className="seal-note">
+          Signed {utcStamp(seal.sealedAt)}, but: {stale} So this statement is computed without them.
+        </p>
+        <Answer account={s.account} label="Answer again and sign" />
+      </div>
+    );
+  if (seal.fingerprint === s.fingerprint) return <SealDetails seal={seal} />;
+  return (
+    <SealDetails
+      seal={seal}
+      note={
+        <>
+          The holder&rsquo;s signed answers are applied to every line they answered. But the account has moved since they signed, so this statement&rsquo;s fingerprint isn&rsquo;t the sealed one: the sealed statement was the account as it stood then. <Answer account={s.account} label="Answer the new lines and sign again" />
+        </>
+      }
+    />
   );
 }
