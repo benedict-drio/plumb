@@ -79,7 +79,7 @@ Every public sentence is listed with its proof in the claims table in [docs/EVID
 - **Speed:** the first read of an account after each deploy computes from scratch, which took 9–27 s in our runs. Later reads are served from a shared cache and are usually faster; a large statement (a 2 MB page) still took 4–27 s on repeat reads.
 - **Weekend rates:** the rule for weekend and holiday disposals (the last CBN rate before the day) is Plumb's reading of the circular, recorded in [D-003](docs/DECISIONS.md). A tax adviser hasn't confirmed it yet.
 
-## Run it
+## How to run
 
 Needs Node 26 and pnpm 12.
 
