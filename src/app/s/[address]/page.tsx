@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AddressForm } from "@/components/address-form";
 import { SiteHeader } from "@/components/site-header";
+import { SealPanel, SealPending } from "@/components/statement/seal-panel";
 import { StatementView } from "@/components/statement/statement-view";
 import { shortAccount } from "@/lib/format";
 import site from "@/lib/site.json";
@@ -43,7 +44,14 @@ async function Statement({ account, input }: { account: string; input: string })
   }
   return (
     <div className="mt-10">
-      <StatementView statement={r.statement} />
+      <StatementView
+        statement={r.statement}
+        seal={
+          <Suspense fallback={<SealPending />}>
+            <SealPanel account={r.statement.account} fingerprint={r.statement.fingerprint} />
+          </Suspense>
+        }
+      />
     </div>
   );
 }

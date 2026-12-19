@@ -106,6 +106,20 @@
   .stmt .empty { margin-top: 2rem; color: var(--color-text-muted); }
   .stmt .foot { margin-top: 1.5rem; font-family: var(--font-mono); font-size: var(--text-label); color: var(--color-text-muted); overflow-wrap: anywhere; }
 
+  /* the seal: the statement's one action, and what the contract read back */
+  .stmt .seal { margin-top: 1.5rem; padding: 1rem 0; border-block: 1px solid var(--color-divider); }
+  .stmt .seal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+  .stmt .seal-btn { min-height: 3rem; padding: 0 1.5rem; border-radius: 0.25rem; background: var(--color-traced); color: var(--color-on-traced); font-weight: 600; }
+  .stmt .seal-btn:active:not(:disabled) { translate: 0 1px; }
+  .stmt .seal-btn:disabled { opacity: 0.75; cursor: progress; }
+  .stmt .seal-note { flex: 1 1 22rem; max-width: 56ch; color: var(--color-text-muted); font-size: var(--text-small); }
+  .stmt .seal-error:empty { display: none; }
+  .stmt .seal-error { margin-top: 0.75rem; color: var(--color-danger); }
+  .stmt .seal-head { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.3; }
+  .stmt .seal-mark { width: 0.9rem; height: 1.15rem; flex: none; background: var(--color-traced); clip-path: polygon(50% 100%, 0 40%, 18% 0, 82% 0, 100% 40%); }
+  .stmt .seal-meta { margin-top: 0.25rem; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.5rem; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-text-muted); }
+  .stmt .seal[data-state="sealed"] .seal-note { margin-top: 0.25rem; }
+
   .lines { list-style: none; padding: 0; margin: 0; }
   .line {
     display: grid;
@@ -124,8 +138,8 @@
   .line .notes { grid-row: notes; margin-top: 0.5rem; color: var(--color-flagged); font-size: 0.9375rem; display: grid; gap: 0.35rem; }
   .line .notes .settle { color: var(--color-text-muted); }
   .line .src { grid-row: src; margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.9rem; font-family: var(--font-mono); font-size: 0.8125rem; }
-  .line .src-link { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: underline; text-decoration-color: var(--color-divider); text-underline-offset: 3px; }
-  .line .src-link:hover { text-decoration-color: var(--color-traced); }
+  .stmt .src-link, .line .src-link { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: underline; text-decoration-color: var(--color-divider); text-underline-offset: 3px; }
+  .stmt .src-link:hover, .line .src-link:hover { text-decoration-color: var(--color-traced); }
   .line .para { color: var(--color-text-muted); }
 
   /* the drop: from the figure to the source (traced) or to the note (flagged) */

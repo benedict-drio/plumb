@@ -69,8 +69,8 @@ type Statement = {
 
 ## Seal
 
-The seal contract stores, per fingerprint, the ledger sequence and timestamp at which it was sealed. The app shows the transaction hash and the value **read back from the contract**, never the value it sent.
+The seal contract (`contracts/seal`) stores, per fingerprint, the account, the year, and the ledger sequence and close time at which it was sealed. Only the sealer set at deployment can seal; a fingerprint is sealed once and the first seal stands. The app shows the value **read back from the contract**, never the value it sent, plus the transaction hash when this request wrote the seal (`tx` is `null` on a later read: the contract does not store it).
 
 ```ts
-type Seal = { fingerprint: string; tx: string; ledger: number; sealedAt: string; contract: string; network: "testnet" };
+type Seal = { fingerprint: string; account: string; year: number; ledger: number; sealedAt: string; contract: string; network: "testnet"; tx: string | null };
 ```

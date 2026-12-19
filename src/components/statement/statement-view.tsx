@@ -1,6 +1,7 @@
 // The signature component: the 2026 statement as plumb lines (D-007). Every line hangs a line from its
 // figure. Traced: solid, and its bob rests on the source. Flagged: dashed, and it stops at a tag of
 // flagging tape beside the reason. Server-rendered; no JavaScript needed to read it.
+import type React from "react";
 import { FLAGS, type Flag, type Line, type Move, type Source, type Statement } from "../../../engine/types";
 import { candlesUrl } from "../../../engine/prices";
 import { HORIZON } from "../../../engine/statement";
@@ -143,7 +144,7 @@ function FlagNote({ flag }: { flag: Flag }) {
   );
 }
 
-export function StatementView({ statement: s }: { statement: Statement }) {
+export function StatementView({ statement: s, seal }: { statement: Statement; seal?: React.ReactNode }) {
   const disposals = s.lines.filter((l) => l.treatment === "disposal");
   const notTaxable = s.lines.filter((l) => l.treatment === "not-taxable");
   const open = s.lines.filter((l) => l.treatment === "unclassified");
@@ -180,6 +181,7 @@ export function StatementView({ statement: s }: { statement: Statement }) {
           <span>Stops short: flagged, with the reason</span>
         </div>
       </div>
+      {seal}
       {s.lines.length === 0 ? (
         <p className="empty">No operations in 2026 moved this account&rsquo;s assets, so there is nothing to compute.</p>
       ) : null}

@@ -83,4 +83,5 @@ export type Statement = {
   fingerprint: string;
 };
 
-export type Seal = { fingerprint: string; tx: string; ledger: number; sealedAt: string; contract: string; network: "testnet" };
+/** A seal as the contract holds it (read back, never what was sent). `tx` is known only to the call that wrote it. */
+export type Seal = { fingerprint: string; account: string; year: number; ledger: number; sealedAt: string; contract: string; network: "testnet"; tx: string | null };
