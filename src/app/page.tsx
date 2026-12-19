@@ -1,3 +1,4 @@
+import { PlumbMark } from "@/components/plumb-mark";
 import { Signature } from "@/components/signature";
 import site from "@/lib/site.json";
 
@@ -7,8 +8,12 @@ import site from "@/lib/site.json";
 // Its source is re-read about once a minute (see readLastState).
 export default function Home() {
   return (
-    <main className="mx-auto max-w-page px-4 py-12 sm:px-8 sm:py-20">
-      <h1 className="font-display text-display font-normal tracking-[-0.012em] text-balance">{site.thesis}</h1>
+    <main className="mx-auto max-w-page px-4 py-8 sm:px-8 sm:py-12">
+      <p className="flex items-center gap-2 font-display text-2xl leading-none">
+        <PlumbMark className="h-6 w-auto" />
+        {site.name}
+      </p>
+      <h1 className="mt-10 sm:mt-14 font-display text-display font-normal tracking-[-0.012em] text-balance">{site.thesis}</h1>
       <p className="mt-6 max-w-[65ch] text-lede text-pretty text-text-muted">{site.lede}</p>
       <Signature />
     </main>

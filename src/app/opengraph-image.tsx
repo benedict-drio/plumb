@@ -19,11 +19,17 @@ export default function Image() {
           justifyContent: "space-between",
           padding: 72,
           background: site.themeColor,
-          color: "#f5f5f4",
+          color: "#f2efe6",
         }}
       >
-        <div style={{ fontSize: 36, letterSpacing: 2 }}>{site.name.toUpperCase()}</div>
-        <div style={{ fontSize: 64, lineHeight: 1.1, fontWeight: 600 }}>{site.thesis}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 44 }}>
+          <svg width="24" height="48" viewBox="0 0 14 28">
+            <line x1="7" y1="0" x2="7" y2="15" stroke="#f2efe6" strokeWidth="1.5" />
+            <path d="M7 28 1 18.5 3 14.5h8l2 4Z" fill="#e1b767" />
+          </svg>
+          {site.name}
+        </div>
+        <div style={{ fontSize: 62, lineHeight: 1.1 }}>{site.thesis}</div>
       </div>
     ),
     size,
