@@ -25,8 +25,9 @@ type Change = { asset: Asset; from: string; to: string; stroops: bigint };
 function changes(op: HorizonOp): Change[] {
   const list = Array.isArray(op.asset_balance_changes) ? (op.asset_balance_changes as Record<string, unknown>[]) : [];
   return list
-    .filter((c) => c.type === "transfer" && typeof c.amount === "string")
-    .map((c) => ({ asset: assetOf(c), from: String(c.from), to: String(c.to), stroops: stroops(c.amount as string) }));
+    // transfer: from → to; mint: to only; burn and clawback: from only.
+    .filter((c) => ["transfer", "mint", "burn", "clawback"].includes(String(c.type)) && typeof c.amount === "string")
+    .map((c) => ({ asset: assetOf(c), from: String(c.from ?? ""), to: String(c.to ?? ""), stroops: stroops(c.amount as string) }));
 }
 
 function decodeArgs(op: HorizonOp): { contract: string; fn: string; args: unknown[] } | null {
@@ -61,7 +62,7 @@ function line(op: HorizonOp, kind: LineKind, moves: Move[], protocol: string | n
     unrecognised: ["unclassified", null],
   };
   const [treatment, para] = t[kind];
-  return { id: op.id, tx: op.transaction_hash, at: op.created_at, kind, protocol, moves, treatment, para, proceeds: null, usd: null, flags };
+  return { id: op.id, tx: op.transaction_hash, at: op.created_at, kind, protocol, moves, treatment, para, proceeds: null, usd: null, costUsd: null, gain: null, flags };
 }
 
 const out = (asset: Asset, s: bigint): Move => ({ asset, stroops: s, dir: "out" });
@@ -102,7 +103,9 @@ function classifyInvoke(op: HorizonOp, acct: string): Line | null {
       const agg = Object.keys(KNOWN_CONTRACTS).find((k) => KNOWN_CONTRACTS[k].role === "xoxno-aggregator");
       const given = cs.find((c) => c.from === pool && c.to === call.contract);
       const got = given ? [...cs].reverse().find((c) => c.from === agg && c.to === call.contract && !sameAsset(c.asset, given.asset)) : undefined;
-      if (given && got) return line(op, "swap", [out(given.asset, given.stroops), inn(got.asset, got.stroops)], "XOXNO");
+      // The swap happens inside the account's XOXNO position; what reaches the wallet (excess, released
+      // collateral) is listed too, as withdrawals from the position.
+      if (given && got) return line(op, "swap", [{ ...out(given.asset, given.stroops), where: "position" }, { ...inn(got.asset, got.stroops), where: "position" }, ...mine], "XOXNO");
       return mine.length ? line(op, "unrecognised", mine, "XOXNO", ["not-yet-classified"]) : null;
     }
     const map: Record<string, LineKind> = { supply: "deposit", withdraw: "withdraw", borrow: "borrow", repay: "repay" };

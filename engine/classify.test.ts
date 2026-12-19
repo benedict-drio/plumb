@@ -67,7 +67,28 @@ describe("classifying operations", () => {
       }),
       ME,
     );
-    expect(l).toMatchObject({ kind: "swap", protocol: "XOXNO", moves: [{ dir: "out", stroops: 20_000_000_000n }, { dir: "in", stroops: 2_242_766_657n }] });
+    // The swap legs are inside the position; the USDC that reached the wallet is listed beside them.
+    expect(l).toMatchObject({
+      kind: "swap",
+      protocol: "XOXNO",
+      moves: [
+        { dir: "out", stroops: 20_000_000_000n, where: "position" },
+        { dir: "in", stroops: 2_242_766_657n, where: "position" },
+        { dir: "in", stroops: 2_242_766_202n },
+      ],
+    });
+    expect(l!.moves[2].where).toBeUndefined();
+  });
+
+  it("reads a mint to the account as a receipt it can't classify (not as nothing)", () => {
+    const l = classify(
+      op("invoke_host_function", "2026-06-01T00:00:00Z", {
+        parameters: params(UNKNOWN, "mint", me),
+        asset_balance_changes: [{ type: "mint", to: ME, amount: "100000.0000000", asset_type: "credit_alphanum12", asset_code: "USDT0", asset_issuer: "GISSUER" }],
+      }),
+      ME,
+    );
+    expect(l).toMatchObject({ kind: "unrecognised", moves: [{ dir: "in", stroops: 1_000_000_000_000n }], flags: ["unrecognised-contract"] });
   });
 
   it("lists an unknown contract's movements and flags them instead of guessing", () => {

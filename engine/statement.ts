@@ -1,8 +1,10 @@
 // Account -> 2026 statement. The only module that talks to the network, through one client.
 import { StrKey, extractBaseAddress } from "@stellar/stellar-sdk/base";
+import { balancesAt, feesPaid, liveBalances, type Balance, type Effect, type Tx } from "./balances";
 import { parseCbnSeries } from "./cbn";
 import { classify, type HorizonOp } from "./classify";
 import { fingerprint } from "./fingerprint";
+import { computeGains } from "./gains";
 import { HttpError, makeGetJson, type HttpOptions } from "./http";
 import { candlesUrl, parseCandles } from "./prices";
 import type { Line, Statement } from "./types";
@@ -32,6 +34,8 @@ export function accountFromInput(input: string): string {
   if (StrKey.isValidMed25519PublicKey(s)) return extractBaseAddress(s);
   throw new StrKeyError(s);
 }
+const tooLarge = () => new StatementError("too-large", "This account has more than 10,000 operations or effects since 2026 began, more than this build reads in one statement.");
+
 class StrKeyError extends StatementError {
   constructor(s: string) {
     super(
@@ -56,23 +60,47 @@ export async function buildStatement(input: string, opts: HttpOptions & { horizo
     }
   };
 
-  const [root] = await Promise.all([
+  const [root, acct] = await Promise.all([
     wrap(get<Record<string, unknown>>(`${horizon}/`), "Horizon"),
-    wrap(get(`${horizon}/accounts/${account}`), "account"),
+    wrap(get<{ balances: Balance[] }>(`${horizon}/accounts/${account}`), "account"),
   ]);
 
-  // Operations, oldest first, until the end of the tax year.
+  // Operations, oldest first, to now: the year's become lines; later ones are still needed to rebuild balances.
   const ops: HorizonOp[] = [];
+  const later: HorizonOp[] = [];
   let url = `${horizon}/accounts/${account}/operations?order=asc&limit=200&include_failed=false`;
   let pages = 0;
   for (;;) {
-    if (++pages > MAX_PAGES) throw new StatementError("too-large", "This account has more than 10,000 operations, more than this build reads in one statement.");
+    if (++pages > MAX_PAGES) throw tooLarge();
     const page = await wrap(get<Page>(url), "Horizon");
     const recs = page._embedded.records;
-    ops.push(...recs.filter((o) => o.created_at >= YEAR_START && o.created_at < YEAR_END));
-    if (recs.length < 200 || recs[recs.length - 1].created_at >= YEAR_END) break;
+    for (const o of recs) {
+      if (o.created_at >= YEAR_END) later.push(o);
+      else if (o.created_at >= YEAR_START) ops.push(o);
+    }
+    if (recs.length < 200) break;
     url = page._links.next.href;
   }
+
+  // Effects and transactions since the year began, newest first: they rebuild the opening balances
+  // (live minus everything since, plus fees), and the transactions carry the fees paid.
+  const since = async <T extends { created_at: string }>(path: string): Promise<T[]> => {
+    const out: T[] = [];
+    let u = `${horizon}/accounts/${account}/${path}`;
+    for (let p = 0; ; p++) {
+      if (p >= MAX_PAGES) throw tooLarge();
+      const page = await wrap(get<{ _embedded: { records: T[] }; _links: { next: { href: string } } }>(u), "Horizon");
+      const recs = page._embedded.records;
+      out.push(...recs.filter((r) => r.created_at >= YEAR_START));
+      if (recs.length < 200 || recs[recs.length - 1].created_at < YEAR_START) break;
+      u = page._links.next.href;
+    }
+    return out;
+  };
+  const [effects, txs] = await Promise.all([
+    since<Effect>("effects?order=desc&limit=200"),
+    since<Tx>("transactions?order=desc&limit=200&include_failed=true"),
+  ]);
   const firstOp = ops[0];
 
   // Coverage: complete if Horizon's oldest ledger predates the year, or the account was created inside the window.
@@ -98,15 +126,26 @@ export async function buildStatement(input: string, opts: HttpOptions & { horizo
   ]);
   const market: Market = { cbn: parseCbnSeries(cbnRows), prices: parseCandles(candles) };
 
-  const lines: Line[] = ops.map((o) => classify(o, account)).filter((l): l is Line => l !== null).map((l) => valueLine(l, market));
+  const valued: Line[] = ops.map((o) => classify(o, account)).filter((l): l is Line => l !== null).map((l) => valueLine(l, market));
+
+  // Opening balances: only when Horizon's history reaches the year's start.
+  const live = liveBalances(acct.balances);
+  const ownPath = new Set(
+    [...ops, ...later].filter((o) => o.type.startsWith("path_payment") && ((o as Record<string, unknown>).from ?? (o as Record<string, unknown>).source_account) === account).map((o) => o.id),
+  );
+  const opening = complete ? balancesAt(live, effects, txs, account, YEAR_START, ownPath) : null;
+  const fees = feesPaid(txs, account, YEAR_START, YEAR_END);
+  const g = computeGains(valued, fees, opening, live, market);
+  const lines = g.lines;
   const proceedsKobo = lines.reduce((s, l) => s + (l.proceeds?.kobo ?? 0n), 0n);
-  const flagged = lines.filter((l) => l.flags.length || l.proceeds?.kind === "flagged").length;
+  const flagged = lines.filter((l) => l.flags.length || l.proceeds?.kind === "flagged" || l.gain?.kind === "flagged").length;
 
   const body = {
     account,
     year: 2026 as const,
     lines,
-    totals: { proceedsKobo, flagged, lines: lines.length },
+    totals: { proceedsKobo, gainsKobo: g.gainsKobo, lossesKobo: g.lossesKobo, unknownGains: g.unknownGains, flagged, lines: lines.length },
+    fees: g.fees,
     coverage: {
       from: YEAR_START,
       to: YEAR_END,

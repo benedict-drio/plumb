@@ -44,14 +44,20 @@ type Line = {
   at: string;              // ISO time the ledger closed
   kind: LineKind;          // swap, deposit, withdraw, borrow, repay, sent, received, created, unrecognised
   protocol: string | null; // "Blend", "XOXNO", "Stellar DEX"... from the known-contracts table
-  moves: Move[];           // what left and entered the account (asset, stroops, direction)
+  moves: Move[];           // what left and entered (asset, stroops, direction; where: "position" = inside a protocol position, not the wallet)
   treatment: "disposal" | "not-taxable" | "unclassified";
   para: string | null;     // the paragraph of Circular 2026/21 the treatment rests on
   proceeds: Figure | null; // naira proceeds for a disposal
   usd: Q | null;           // the exact USD value the proceeds were computed from
+  costUsd: Q | null;       // dollar cost of the units given up, FIFO (¶9.3.3(3)); null when unknown
+  gain: Figure | null;     // naira gain (negative = loss) for a disposal: (usd − costUsd) × the CBN rate (¶9.1.2 Steps 3–4)
   flags: Flag[];           // flags on the line itself (e.g. "payment-or-own-wallet")
 };
 ```
+
+A gain's sources are the disposal's own (transaction, price or peg, CBN rate) plus the transactions the units given up came from. Its flags add `cost-basis-unknown` (units held before 2026, or received without a classification) or `holdings-unreconciled` (the asset's balance moved in ways the statement doesn't classify, so FIFO can't match units to their cost).
+
+How holdings are rebuilt: the balances at the year's start are the live balances minus every Horizon effect since then, plus every fee paid since then (the rule E-002 proved). The year's lines and fees are then replayed through FIFO lots (`engine/lots.ts`), and each asset's replayed holdings must equal its live balance, or its gains are flagged.
 
 ## Statement
 
@@ -59,7 +65,8 @@ type Line = {
 type Statement = {
   account: string; year: 2026;
   lines: Line[];
-  totals: { proceedsKobo: bigint; flagged: number; lines: number };
+  totals: { proceedsKobo: bigint; gainsKobo: bigint; lossesKobo: bigint; unknownGains: number; flagged: number; lines: number };
+  fees: { stroops: bigint; transactions: number; failed: number }; // network fees paid in the year, failed transactions included
   coverage: { from: string; to: string; complete: boolean };
   readAt: string;          // when the sources were read (not part of the fingerprint)
   readLedger: number | null; // Horizon's latest ledger when read (not part of the fingerprint)

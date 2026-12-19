@@ -33,6 +33,14 @@ export const FLAGS = {
     reason: "A withdrawal can include interest earned, which is income on receipt (¶10.4). It isn't separated from the deposit yet.",
     settle: "Position tracking in the engine (in development).",
   },
+  "cost-basis-unknown": {
+    reason: "Some of the units given up were held before 2026 or received without a classification, so their dollar cost isn't known and the gain isn't computed.",
+    settle: "The account's earlier history, or your answer on the receipts it came from.",
+  },
+  "holdings-unreconciled": {
+    reason: "This asset's balance moved in ways the statement doesn't classify (an offer filled, a pool, a claimable balance), so the units it holds can't be matched to their cost one by one.",
+    settle: "Support for those movements in the engine (in development).",
+  },
   "not-yet-classified": {
     reason: "This kind of operation isn't classified by the engine yet.",
     settle: "Support in the engine (in development).",
@@ -54,7 +62,8 @@ export type Figure =
     };
 
 export type Asset = { code: string; issuer: string | null }; // issuer null = XLM
-export type Move = { asset: Asset; stroops: bigint; dir: "in" | "out" };
+/** `where: "position"`: the move happened inside the account's position in a protocol, not in its wallet. */
+export type Move = { asset: Asset; stroops: bigint; dir: "in" | "out"; where?: "position" };
 
 export type LineKind = "swap" | "deposit" | "withdraw" | "borrow" | "repay" | "sent" | "received" | "created" | "unrecognised";
 
@@ -69,14 +78,30 @@ export type Line = {
   para: string | null;
   proceeds: Figure | null;
   usd: Q | null;
+  /** Dollar cost of the units given up (FIFO, ¶9.3.3(3)); null when unknown or not a disposal. */
+  costUsd: Q | null;
+  /** Naira gain (negative: a loss), ¶9.1.2 Steps 3–4. Disposals only. */
+  gain: Figure | null;
   flags: Flag[];
 };
+
+/** Network fees this account paid in the year (failed transactions included). In XLM: no naira value is put on them. */
+export type Fees = { stroops: bigint; transactions: number; failed: number };
 
 export type Statement = {
   account: string;
   year: 2026;
   lines: Line[];
-  totals: { proceedsKobo: bigint; flagged: number; lines: number };
+  totals: {
+    proceedsKobo: bigint;
+    /** Sum of computed gains and of computed losses (kobo); `unknownGains` counts disposals whose gain isn't computed. */
+    gainsKobo: bigint;
+    lossesKobo: bigint;
+    unknownGains: number;
+    flagged: number;
+    lines: number;
+  };
+  fees: Fees;
   coverage: { from: string; to: string; complete: boolean };
   readAt: string;
   readLedger: number | null;

@@ -14,13 +14,17 @@ const CBN_PAGE = "https://www.cbn.gov.ng/rates/ExchRateByCurrency.html";
 const sym = (m: Move) => m.asset.code;
 const mv = (m: Move) => `${amount(m.stroops)} ${sym(m)}`;
 
+/** A swap inside a protocol position is titled by its own legs; wallet moves beside it get a note. */
+const legs = (l: Line) => (l.moves.some((m) => m.where === "position") ? l.moves.filter((m) => m.where === "position") : l.moves);
+const walletBeside = (l: Line) => (l.moves.some((m) => m.where === "position") ? l.moves.filter((m) => m.where !== "position") : []);
+
 function title(l: Line): string {
-  const o = l.moves.filter((m) => m.dir === "out");
-  const i = l.moves.filter((m) => m.dir === "in");
+  const o = legs(l).filter((m) => m.dir === "out");
+  const i = legs(l).filter((m) => m.dir === "in");
   const at = l.protocol ? ` ${l.protocol}` : "";
   switch (l.kind) {
     case "swap":
-      return `Swap · ${o.map(mv).join(" + ")} → ${i.map(mv).join(" + ")}`;
+      return `Swap · ${o.map(mv).join(" + ")} → ${i.map(mv).join(" + ")}${walletBeside(l).length ? ` inside${at}` : ""}`;
     case "deposit":
       return `Deposit · ${o.map(mv).join(" + ")} into${at}`;
     case "withdraw":
@@ -45,14 +49,15 @@ function title(l: Line): string {
 function lineFlags(l: Line): Flag[] {
   const f = new Set<Flag>(l.flags);
   if (l.proceeds?.kind === "flagged") for (const x of l.proceeds.flags) f.add(x);
+  if (l.gain?.kind === "flagged") for (const x of l.gain.flags) f.add(x);
   return [...f];
 }
 
-function SourceLink({ s }: { s: Source }) {
+function SourceLink({ s, own }: { s: Source; own?: string }) {
   if (s.kind === "tx")
     return (
-      <a className="src-link" href={`${EXPLORER}/tx/${s.hash}`} rel="noreferrer" target="_blank">
-        tx {s.hash.slice(0, 10)}…
+      <a className="src-link" href={`${EXPLORER}/tx/${s.hash}`} rel="noreferrer" target="_blank" title={own && s.op !== own ? "Where the units given up came from (FIFO)" : undefined}>
+        {own && s.op !== own ? "units from tx" : "tx"} {s.hash.slice(0, 10)}…
       </a>
     );
   if (s.kind === "cbn")
@@ -86,6 +91,28 @@ function Calc({ l }: { l: Line }) {
   );
 }
 
+/** The disposal's gain: dollar proceeds minus FIFO cost (¶9.3.3(3)), × the CBN rate (¶9.1.2 Steps 3–4). */
+function GainRow({ l }: { l: Line }) {
+  if (l.treatment !== "disposal" || !l.gain) return null;
+  const cbn = l.proceeds?.sources.find((s): s is Extract<Source, { kind: "cbn" }> => s.kind === "cbn");
+  if (l.gain.kobo === null)
+    return (
+      <p className="gain" data-unknown>
+        {l.costUsd ? "Gain" : "Cost"} not computed: see the flag below
+      </p>
+    );
+  const loss = l.gain.kobo < 0n;
+  return (
+    <p className="gain">
+      <span className="gain-label">{loss ? "Loss" : "Gain"}</span> <span className="gain-figure">{naira(loss ? -l.gain.kobo : l.gain.kobo)}</span>
+      <span className="gain-calc">
+        {" "}
+        = ({l.usd ? usd(l.usd) : "?"} − {l.costUsd ? usd(l.costUsd) : "?"} cost, FIFO){cbn ? ` × ₦${decimal(cbn.rate)}` : ""}
+      </span>
+    </p>
+  );
+}
+
 function Value({ l }: { l: Line }) {
   if (l.treatment === "disposal") {
     if (l.proceeds?.kobo != null) return <p className="value">{naira(l.proceeds.kobo)}</p>;
@@ -99,7 +126,7 @@ function LineItem({ l, compact = false }: { l: Line; compact?: boolean }) {
   const flags = lineFlags(l);
   const isFlagged = flags.length > 0;
   const tx: Source = { kind: "tx", hash: l.tx, op: l.id };
-  const sources = l.proceeds?.sources.length ? l.proceeds.sources : [tx];
+  const sources = l.gain?.sources.length ? l.gain.sources : l.proceeds?.sources.length ? l.proceeds.sources : [tx];
   return (
     <li className="line" data-flagged={isFlagged || undefined} data-compact={compact || undefined}>
       <div className="drop" aria-hidden="true">
@@ -115,6 +142,8 @@ function LineItem({ l, compact = false }: { l: Line; compact?: boolean }) {
       </p>
       {compact ? null : <Value l={l} />}
       <Calc l={l} />
+      {compact ? null : <GainRow l={l} />}
+      {walletBeside(l).length && !compact ? <p className="beside">To the wallet beside the swap: {walletBeside(l).map(mv).join(" and ")}; the rest repaid the loan (¶7.2.6).</p> : null}
       {isFlagged && !compact ? (
         <div className="notes">
           {flags.map((f) => (
@@ -127,7 +156,7 @@ function LineItem({ l, compact = false }: { l: Line; compact?: boolean }) {
       ) : null}
       <p className="src">
         {sources.map((s, i) => (
-          <SourceLink key={i} s={s} />
+          <SourceLink key={i} s={s} own={l.id} />
         ))}
         {l.para ? <span className="para">¶ {l.para}</span> : null}
       </p>
@@ -163,6 +192,20 @@ export function StatementView({ statement: s, seal }: { statement: Statement; se
       <p className="sum">
         disposal proceeds from {disposals.length} {disposals.length === 1 ? "disposal" : "disposals"} · {s.totals.lines} lines ·{" "}
         <span className="fl">{s.totals.flagged} flagged</span>
+      </p>
+      <p className="sum gains">
+        {disposals.length === 0 ? (
+          "No disposals, so no gains."
+        ) : s.totals.unknownGains === disposals.length ? (
+          <span className="fl">Gains not computed on any of the {disposals.length} {disposals.length === 1 ? "disposal" : "disposals"}: the cost of the units given up isn&rsquo;t known</span>
+        ) : (
+          <>
+            Net gain {naira(s.totals.gainsKobo + s.totals.lossesKobo)} on {disposals.length - s.totals.unknownGains} of {disposals.length} {disposals.length === 1 ? "disposal" : "disposals"}
+            {s.totals.lossesKobo < 0n ? ` (gains ${naira(s.totals.gainsKobo)}, losses ${naira(-s.totals.lossesKobo)}, netted under ¶9.4)` : ""}
+            {s.totals.unknownGains ? <span className="fl"> · {s.totals.unknownGains} not computed: cost unknown</span> : null}
+          </>
+        )}
+        {" · "}network fees {amount(s.fees.stroops)} XLM over {s.fees.transactions} transactions{s.fees.failed ? `, ${s.fees.failed} failed` : ""}
       </p>
       {!s.coverage.complete ? <p className="note-incomplete">{FLAGS["history-incomplete"].reason}</p> : null}
       <div className="key" aria-label="How to read the statement">

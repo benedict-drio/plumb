@@ -16,7 +16,7 @@ const isUsdc = (m: Move) => m.asset.code === "USDC" && m.asset.issuer === USDC_I
 const isXlm = (m: Move) => m.asset.issuer === null;
 
 /** Dollar FMV of a move on a date, with its source, or null (no price). */
-function usdOf(m: Move, at: string, market: Market): { usd: Q; source: Source } | null {
+export function usdOf(m: Move, at: string, market: Market): { usd: Q; source: Source } | null {
   if (isUsdc(m)) return { usd: fromStroops(m.stroops), source: { kind: "peg", asset: "USDC" } };
   if (isXlm(m)) {
     const p = xlmUsdFor(market.prices, utcDate(at));
@@ -32,7 +32,9 @@ function usdOf(m: Move, at: string, market: Market): { usd: Q; source: Source } 
  */
 function measured(l: Line): Move | undefined {
   if (l.kind !== "swap") return undefined;
-  return l.moves.find(isUsdc) ?? l.moves.find((m) => m.dir === "in");
+  // A swap inside a protocol position is measured on its own legs, never on wallet moves beside it.
+  const legs = l.moves.some((m) => m.where === "position") ? l.moves.filter((m) => m.where === "position") : l.moves;
+  return legs.find(isUsdc) ?? legs.find((m) => m.dir === "in");
 }
 
 export function valueLine(l: Line, market: Market): Line {
@@ -51,7 +53,7 @@ export function valueLine(l: Line, market: Market): Line {
   sources.push({ kind: "cbn", date: rate.date, rate: rate.rate });
   const kobo = toKobo(mul(v.usd, parseDecimal(rate.rate)));
   // A stablecoin given up is measured against its peg (¶9.5(1)).
-  const para = l.moves.some((x) => x.dir === "out" && isUsdc(x)) ? "9.5(1)" : l.para;
+  const para = l.moves.some((x) => x.dir === "out" && isUsdc(x) && (x.where === "position" || !l.moves.some((y) => y.where === "position"))) ? "9.5(1)" : l.para;
   return { ...l, para, usd: v.usd, proceeds: figure(kobo, sources, flags) };
 }
 

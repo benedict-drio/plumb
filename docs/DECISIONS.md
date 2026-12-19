@@ -99,3 +99,17 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** public examples use accounts an organisation publishes under its own name (listed in the stellar.expert directory with a domain, and not tagged malicious, unsafe or personal). A private person's account is never shown, sealed or seeded. The first is `GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP`, "XOXNO - Accumulator" (xoxno.com): its 2026 history has swaps, lending deposits, withdrawals, borrows and repayments, and payments, so one statement shows every treatment.
 **Alternatives:** a private holder's account: no consent. Our own account: no 2026 mainnet activity; creating some would be staged.
 **Consequences:** the example is a protocol's account, not a Nigerian taxpayer's; the README says so. Its statement changes as the account trades, so its fingerprint (and seal) is of the statement as read on a given day.
+
+## D-011 · How lines move holdings for FIFO gains · 2026-12-19 · accepted
+**Context:** M2 computes each disposal's gain (¶9.1.2 Steps 3–4) by FIFO (¶9.3.3(3)). The circular fixes the cost of a swap's received asset (¶9.3.2) but is silent on network fees, borrowed units and units returned from a protocol.
+**Decision:**
+- **Holdings** are per-asset lots of units and dollar cost. The balances at 1 January 2026 are rebuilt backward from the live balances (E-002's rule) and enter as one lot per asset with **unknown cost**: their cost isn't read. Any gain that consumes them is flagged `cost-basis-unknown`, not estimated.
+- **Swap:** the asset given up is disposed of (FIFO); the asset received is a new lot costing the swap's dollar value (¶9.1.2 Step 1b, ¶9.3.2).
+- **Deposit / withdrawal (¶10.2(1)):** the units move into the account's position in that protocol and come back with their cost and their FIFO place; anything beyond what went in has no known cost (the line is already flagged `defi-yield-not-separated`).
+- **A swap inside a protocol position** (XOXNO `repay_debt_with_collateral`, D-008): disposes of the position's units; what it received repays the loan (¶7.2.6) except what reached the wallet, which leaves the position at cost.
+- **Borrow:** borrowed units are a lot costing their dollar value at receipt; **repay** and **sent** remove units without a gain.
+- **Received / unrecognised:** a lot with unknown cost.
+- **Network fees** (`fee_charged`, failed transactions included) remove XLM from holdings and are totalled in XLM. No paragraph makes them a disposal or a deduction; by analogy with ¶9.3.1(2) (stamp duty embedded, "not separately deductible at disposal") they are neither.
+- **Reconciliation:** after the replay, each asset's holdings must equal its live balance. An asset that doesn't match has its gains flagged `holdings-unreconciled` instead of matching costs the statement can't see.
+**Alternatives:** valuing opening holdings at the 1 January price: rejected, a guess presented as a cost. Weighted average cost (¶9.3.3(3) allows it if elected from the start): not offered; FIFO is the default.
+**Consequences:** most accounts with pre-2026 holdings will show gains as not computed until earlier history is read; the statement says so per line instead of printing a wrong number. On three real accounts (2026-12-19), no disposal was flagged `holdings-unreconciled` once mints and position swaps were classified; before that fix, all of them were.

@@ -124,7 +124,7 @@
   .line {
     display: grid;
     grid-template-columns: var(--spacing-drop) minmax(0, 1fr);
-    grid-template-rows: [what] auto [value] auto [calc] auto [notes] auto [src] auto [end];
+    grid-template-rows: [what] auto [value] auto [calc] auto [gain] auto [beside] auto [notes] auto [src] auto [end];
     column-gap: 0.875rem;
     padding: 1.1rem 0 1.2rem;
     border-bottom: 1px solid var(--color-divider);
@@ -135,6 +135,12 @@
   .line .value { grid-row: value; margin-top: 0.2rem; font-family: var(--font-display); font-size: var(--text-line-figure); line-height: var(--text-line-figure--line-height); font-variant-numeric: lining-nums tabular-nums; }
   .line .value.nil { color: var(--color-text-muted); font-size: 1.25rem; }
   .line .calc { grid-row: calc; color: var(--color-text-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .line .beside { grid-row: beside; margin-top: 0.25rem; color: var(--color-text-muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .line .gain { grid-row: gain; margin-top: 0.35rem; font-size: 0.9375rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .line .gain .gain-label { color: var(--color-text); font-weight: 500; }
+  .line .gain .gain-figure { color: var(--color-text); }
+  .line .gain[data-unknown] { color: var(--color-text-muted); }
+  .stmt .sum.gains { margin-top: 0.25rem; }
   .line .notes { grid-row: notes; margin-top: 0.5rem; color: var(--color-flagged); font-size: 0.9375rem; display: grid; gap: 0.35rem; }
   .line .notes .settle { color: var(--color-text-muted); }
   .line .src { grid-row: src; margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.9rem; font-family: var(--font-mono); font-size: 0.8125rem; }
@@ -160,7 +166,7 @@
 
   /* wide screens: the figure in a right column, the line drops from it (D-009) */
   @media (min-width: 48rem) {
-    .stmt .line { grid-template-columns: minmax(0, 1fr) 12rem var(--spacing-drop); grid-template-rows: [what] auto [value] auto [calc] auto [notes] auto [src] auto [end]; }
+    .stmt .line { grid-template-columns: minmax(0, 1fr) 12rem var(--spacing-drop); grid-template-rows: [what] auto [value] auto [calc] auto [gain] auto [beside] auto [notes] auto [src] auto [end]; }
     .stmt .line > :not(.drop) { grid-column: 1; }
     .stmt .line .value { grid-column: 2; grid-row: what / calc; text-align: right; margin-top: 0; }
     .stmt .line .drop { grid-column: 3; grid-row: what / end; }
