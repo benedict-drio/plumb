@@ -31,7 +31,16 @@ const displayItalic = localFont({
   adjustFontFallback: "Times New Roman",
 });
 const text = Public_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-public-sans" });
-const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin", "latin-ext"], variable: "--font-plex-mono" });
+// The fallback is a real monospace, not size-adjusted Arial: Plex Mono advances 0.6 em a character, like
+// Menlo, SF Mono and Android's monospace, so a 56-character address keeps its width (and its line) while
+// the font loads (D-019).
+const mono = IBM_Plex_Mono({
+  weight: ["400", "500"],
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-plex-mono",
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
