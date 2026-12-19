@@ -67,6 +67,7 @@ Verified facts about everything Plumb depends on. Each entry says how it was ver
 - `trade` effects double-count path payments. See the path-payment row above.
 - Horizon's oldest ledger moves forward (E-006). An account older than the window looks like it starts mid-history: rebuild its opening balance backward from the live balance.
 - The CBN API has no rows for weekends or holidays (D-003 sets the rule).
+- Node 26 runs `engine/*.ts` directly by stripping types, which needs: imports with `.ts` extensions (tsconfig `allowImportingTsExtensions`), no parameter properties or enums (`erasableSyntaxOnly`), and `engine/package.json` `{"type":"module"}` for top-level `await`. Next.js and Vitest accept the `.ts` imports as they are.
 
 ## Seal (testnet), verified 2026-12-19
 - Contract `CAA2LESSKNVM5K7VGJVXYP3UXKFV3MU2LSDJY7M2JVPFYPN4N7CLCSQW`, wasm hash `81d52a2d…f7e5`, sealer `GDOJYTDCBZMSGOF6N3D376TCHI3XQ4I4VBW7GJESL22SFVZHZNISXOIA` (E-008).

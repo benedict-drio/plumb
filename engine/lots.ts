@@ -4,7 +4,7 @@
 // known (held before 2026, or received without a classification). A disposal consumes the oldest lots
 // first. Its dollar gain is proceeds minus the consumed cost (¶9.1.2 Step 3), converted to naira at
 // the CBN rate on the disposal date (Step 4), rounded half up to the kobo once.
-import { add, div, mul, q, sub, toKobo, type Q } from "./q";
+import { add, div, mul, q, sub, toKobo, type Q } from "./q.ts";
 
 export type AssetKey = string; // "XLM" or "CODE:ISSUER"
 

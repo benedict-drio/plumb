@@ -1,7 +1,7 @@
 // Horizon operation records -> statement lines (unvalued). Pure: no network.
 import { Address, scValToNative, xdr } from "@stellar/stellar-sdk/base";
-import { BLEND_REQUEST, KNOWN_CONTRACTS } from "./protocols";
-import type { Asset, Flag, Line, LineKind, Move } from "./types";
+import { BLEND_REQUEST, KNOWN_CONTRACTS } from "./protocols.ts";
+import type { Asset, Flag, Line, LineKind, Move } from "./types.ts";
 
 export type HorizonOp = Record<string, unknown> & { id: string; type: string; created_at: string; transaction_hash: string };
 

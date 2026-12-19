@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { latestCbnRate, parseCbnDate, parseCbnRate } from "./cbn";
+import { latestCbnRate, parseCbnDate, parseCbnRate } from "./cbn.ts";
 
 describe("parseCbnDate", () => {
   it("reads the CBN's format", () => {
@@ -43,7 +43,7 @@ describe("latestCbnRate", () => {
 });
 
 import { readFileSync } from "node:fs";
-import { parseCbnSeries, rateForDate } from "./cbn";
+import { parseCbnSeries, rateForDate } from "./cbn.ts";
 
 // The real NFEM series as published on 2026-12-18 (docs/evidence, E-003).
 const series = parseCbnSeries(JSON.parse(readFileSync(new URL("../docs/evidence/E-003-cbn-nfem-rates-2026-12-18.json", import.meta.url), "utf8")));

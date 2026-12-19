@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balancesAt, feesPaid, liveBalances, type Effect, type Tx } from "./balances";
+import { balancesAt, feesPaid, liveBalances, type Effect, type Tx } from "./balances.ts";
 
 const A = "GACCOUNT";
 const USDC = { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: "GISSUER" };

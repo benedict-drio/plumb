@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HttpError, makeGetJson, memoryCache } from "./http";
+import { HttpError, makeGetJson, memoryCache } from "./http.ts";
 
 const json = (status: number, body: unknown = {}, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });

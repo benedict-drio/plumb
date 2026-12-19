@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { figure, flagged, traced } from "./figure";
-import type { Figure, Source } from "./types";
+import { figure, flagged, traced } from "./figure.ts";
+import type { Figure, Source } from "./types.ts";
 
 const tx: Source = { kind: "tx", hash: "ab".repeat(32), op: "1" };
 

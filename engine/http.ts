@@ -15,12 +15,12 @@ export type HttpOptions = {
 };
 
 export class HttpError extends Error {
-  constructor(
-    message: string,
-    readonly url: string,
-    readonly status: number | null,
-  ) {
+  readonly url: string;
+  readonly status: number | null;
+  constructor(message: string, url: string, status: number | null) {
     super(message);
+    this.url = url;
+    this.status = status;
     this.name = "HttpError";
   }
 }

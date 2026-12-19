@@ -1,8 +1,8 @@
 // Balances at the start of the year, rebuilt backward from the live balances: live minus every balance
 // change since then (Horizon effects) plus every fee paid since then (`fee_charged`, failed transactions
 // included). The same rule rebuilt 65 of 65 real accounts exactly (E-002). Pure: no network.
-import type { AssetKey } from "./lots";
-import { stroops } from "./classify";
+import type { AssetKey } from "./lots.ts";
+import { stroops } from "./classify.ts";
 
 export type Effect = Record<string, unknown> & { type: string; created_at: string; paging_token: string };
 export type Tx = { hash: string; created_at: string; fee_account: string; fee_charged: string | number; successful?: boolean };

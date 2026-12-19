@@ -1,10 +1,10 @@
 // Value a disposal line in naira: dollar FMV (¶9.1.2) × the CBN NFEM rate on the disposal date (¶9.1),
 // rounded half up to the kobo once. Every result is a Figure: traced, or flagged with its reason.
-import { rateForDate, type CbnRate } from "./cbn";
-import { figure } from "./figure";
-import { xlmUsdFor, type DayPrice, USDC_ISSUER } from "./prices";
-import { fromStroops, mul, parseDecimal, q, toKobo, type Q } from "./q";
-import type { Flag, Line, Move, Source } from "./types";
+import { rateForDate, type CbnRate } from "./cbn.ts";
+import { figure } from "./figure.ts";
+import { xlmUsdFor, type DayPrice, USDC_ISSUER } from "./prices.ts";
+import { fromStroops, mul, parseDecimal, q, toKobo, type Q } from "./q.ts";
+import type { Flag, Line, Move, Source } from "./types.ts";
 
 export type Market = { prices: Map<string, DayPrice>; cbn: CbnRate[] };
 

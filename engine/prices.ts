@@ -1,8 +1,8 @@
 // USD prices from the Stellar DEX: Horizon `trade_aggregations`, daily candles of XLM against Circle's
 // USDC. Labelled everywhere "pending the NRS approved-aggregator list" (¶9.2(2); the list isn't
 // published). A day with no trades has no candle, and its lines are flagged `no-price`, never estimated.
-import { q, type Q } from "./q";
-import type { Source } from "./types";
+import { q, type Q } from "./q.ts";
+import type { Source } from "./types.ts";
 
 export const USDC_ISSUER = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
 export const PAIR = "XLM/USDC";

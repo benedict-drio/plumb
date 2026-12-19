@@ -63,6 +63,7 @@ How holdings are rebuilt: the balances at the year's start are the live balances
 
 ```ts
 type Statement = {
+  engine: string;          // the engine version that computed it ("0.2.0"); part of the fingerprint (D-012)
   account: string; year: 2026;
   lines: Line[];
   totals: { proceedsKobo: bigint; gainsKobo: bigint; lossesKobo: bigint; unknownGains: number; flagged: number; lines: number };
@@ -73,6 +74,8 @@ type Statement = {
   fingerprint: string;     // sha256 hex of the canonical statement (see engine/fingerprint.ts)
 };
 ```
+
+Recompute from the chain with `node engine/cli.ts <G… or M…> [--verify] [--fingerprint <hex>] [--json]` (Node 26, no build step). It prints the same statement, fingerprint included; `--verify` reads the fingerprint's seal from the contract. Exit status: 0 done (and sealed, when checking), 1 error, 2 not sealed or the handed fingerprint doesn't match.
 
 ## Seal
 

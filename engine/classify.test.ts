@@ -1,9 +1,9 @@
 import { Address, Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk/base";
 import { describe, expect, it } from "vitest";
-import { classify, type HorizonOp } from "./classify";
-import { parseCbnSeries } from "./cbn";
-import { USDC_ISSUER, parseCandles } from "./prices";
-import { valueLine, watDate } from "./value";
+import { classify, type HorizonOp } from "./classify.ts";
+import { parseCbnSeries } from "./cbn.ts";
+import { USDC_ISSUER, parseCandles } from "./prices.ts";
+import { valueLine, watDate } from "./value.ts";
 
 // Records are built in the exact shape Horizon returns (checked against real responses on 2026-12-19),
 // with freshly generated accounts: no real person's history in the repository.

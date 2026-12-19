@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { held, replay, type LotEvent } from "./lots";
-import { div, parseDecimal as d, q } from "./q";
+import { held, replay, type LotEvent } from "./lots.ts";
+import { div, parseDecimal as d, q } from "./q.ts";
 
 const S = (units: string) => { const [i, f = ""] = units.split("."); return BigInt(i) * 10_000_000n + BigInt(f.padEnd(7, "0")); };
 

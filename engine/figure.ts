@@ -1,6 +1,6 @@
 // The only way to make a naira Figure. A traced figure needs a source; a flagged one needs a flag.
 // This is the thesis in code: no naira value exists without its trace or its flag.
-import type { Figure, Flag, Source } from "./types";
+import type { Figure, Flag, Source } from "./types.ts";
 
 export function traced(kobo: bigint, sources: readonly [Source, ...Source[]]): Figure {
   if (sources.length === 0) throw new TypeError("a traced figure needs a source");

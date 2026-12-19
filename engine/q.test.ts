@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { div, mul, parseDecimal, q, sub, toDecimalString, toKobo } from "./q";
+import { div, mul, parseDecimal, q, sub, toDecimalString, toKobo } from "./q.ts";
 
 const naira = (s: string) => parseDecimal(s);
 

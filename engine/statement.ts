@@ -1,15 +1,20 @@
 // Account -> 2026 statement. The only module that talks to the network, through one client.
 import { StrKey, extractBaseAddress } from "@stellar/stellar-sdk/base";
-import { balancesAt, feesPaid, liveBalances, type Balance, type Effect, type Tx } from "./balances";
-import { parseCbnSeries } from "./cbn";
-import { classify, type HorizonOp } from "./classify";
-import { fingerprint } from "./fingerprint";
-import { computeGains } from "./gains";
-import { HttpError, makeGetJson, type HttpOptions } from "./http";
-import { candlesUrl, parseCandles } from "./prices";
-import type { Line, Statement } from "./types";
-import { valueLine, type Market } from "./value";
+import { balancesAt, feesPaid, liveBalances, type Balance, type Effect, type Tx } from "./balances.ts";
+import { parseCbnSeries } from "./cbn.ts";
+import { classify, type HorizonOp } from "./classify.ts";
+import { fingerprint } from "./fingerprint.ts";
+import { computeGains } from "./gains.ts";
+import { HttpError, makeGetJson, type HttpOptions } from "./http.ts";
+import { candlesUrl, parseCandles } from "./prices.ts";
+import type { Line, Statement } from "./types.ts";
+import { valueLine, type Market } from "./value.ts";
 
+/**
+ * The engine's version, part of every fingerprint: a statement can only be reproduced by the engine that
+ * computed it. Bumped whenever the same history would produce a different statement.
+ */
+export const ENGINE_VERSION = "0.2.0";
 export const HORIZON = "https://horizon.stellar.org";
 export const CBN_NFEM = "https://www.cbn.gov.ng/api/GetAllNFEM_Rates";
 // The tax year in Nigerian time: 2026-01-01 00:00 WAT to 2027-01-01 00:00 WAT.
@@ -18,11 +23,10 @@ export const YEAR_END = "2026-12-31T23:00:00Z";
 const MAX_PAGES = 50; // 10,000 operations
 
 export class StatementError extends Error {
-  constructor(
-    readonly code: "invalid-address" | "not-found" | "too-large" | "source-unavailable",
-    message: string,
-  ) {
+  readonly code: "invalid-address" | "not-found" | "too-large" | "source-unavailable";
+  constructor(code: StatementError["code"], message: string) {
     super(message);
+    this.code = code;
     this.name = "StatementError";
   }
 }
@@ -141,6 +145,7 @@ export async function buildStatement(input: string, opts: HttpOptions & { horizo
   const flagged = lines.filter((l) => l.flags.length || l.proceeds?.kind === "flagged" || l.gain?.kind === "flagged").length;
 
   const body = {
+    engine: ENGINE_VERSION,
     account,
     year: 2026 as const,
     lines,

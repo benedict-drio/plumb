@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { computeGains } from "./gains";
-import { q } from "./q";
-import type { Line, Move, Source } from "./types";
+import { computeGains } from "./gains.ts";
+import { q } from "./q.ts";
+import type { Line, Move, Source } from "./types.ts";
 
 const XLM = { code: "XLM", issuer: null };
 const USDC = { code: "USDC", issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" };

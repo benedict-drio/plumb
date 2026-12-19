@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { candlesUrl, parseCandles, xlmUsdFor } from "./prices";
-import { q } from "./q";
+import { candlesUrl, parseCandles, xlmUsdFor } from "./prices.ts";
+import { q } from "./q.ts";
 
 // Real daily candles for 1–7 Dec 2026, captured from Horizon on 2026-12-19.
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/xlm-usdc-1d-2026-12-01_08.json", import.meta.url), "utf8"));

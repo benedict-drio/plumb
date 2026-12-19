@@ -1,5 +1,5 @@
 // The data seam between the engine and everything that shows its output. Explained in DATA_CONTRACTS.md.
-import type { Q } from "./q";
+import type { Q } from "./q.ts";
 
 export type Source =
   | { kind: "tx"; hash: string; op: string }
@@ -89,6 +89,8 @@ export type Line = {
 export type Fees = { stroops: bigint; transactions: number; failed: number };
 
 export type Statement = {
+  /** The engine version that computed it (in the fingerprint). */
+  engine: string;
   account: string;
   year: 2026;
   lines: Line[];

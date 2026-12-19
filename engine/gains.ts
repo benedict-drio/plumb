@@ -1,11 +1,11 @@
 // Lines + fees + opening balances -> each disposal's gain, by FIFO (¶9.3.3(3)) in dollars (¶9.1), and the
 // year's totals. Pure: no network. How each line moves holdings is in DECISIONS D-011.
-import { keyOf } from "./balances";
-import { figure } from "./figure";
-import { replay, held, type AssetKey, type LotEvent } from "./lots";
-import { parseDecimal, type Q } from "./q";
-import type { Fees, Flag, Line, Move, Source } from "./types";
-import { usdOf, type Market } from "./value";
+import { keyOf } from "./balances.ts";
+import { figure } from "./figure.ts";
+import { replay, held, type AssetKey, type LotEvent } from "./lots.ts";
+import { parseDecimal, type Q } from "./q.ts";
+import type { Fees, Flag, Line, Move, Source } from "./types.ts";
+import { usdOf, type Market } from "./value.ts";
 
 export const assetKey = (m: Move): AssetKey => (m.asset.issuer === null ? "XLM" : keyOf("credit", m.asset.code, m.asset.issuer));
 
