@@ -8,7 +8,9 @@ Plumb reads a Stellar mainnet account's public history (up to 10,000 operations 
 - **Example statement:** [XOXNO Accumulator](https://plumb-gray.vercel.app/s/GAVWFZK5BGCGBWH4O2CXAHXVRIYVAMGCTZJ24IPLVNLT2WQ2LJBDEEBP), an account XOXNO publishes on xoxno.com ([D-010](docs/DECISIONS.md))
 - **Seal contract (Stellar testnet):** [`CDPQAWDXBP6OZ3JCWXKM5FH4RNLZHC67HIAE2LBHNFTZBV4D2RO64KWT`](https://stellar.expert/explorer/testnet/contract/CDPQAWDXBP6OZ3JCWXKM5FH4RNLZHC67HIAE2LBHNFTZBV4D2RO64KWT), sealed only by the account holder ([D-022](docs/DECISIONS.md))
 
-Built for Stellar Hacks: Full Orbit. Nothing on the site is a mockup: every value is read from Horizon, Soroban RPC, the CBN or the seal contract.
+**Who it's for:** a Stellar holder in Nigeria who has to account for 2026 under the circular, and anyone they hand the statement to, who can check it against the chain without trusting Plumb.
+
+Built for Stellar Hacks: Full Orbit, all of it during the hackathon ([what was built, and when](#built-during-the-hackathon)). Nothing on the site is a mockup: every value is read from Horizon, Soroban RPC, the CBN or the seal contract.
 
 ## Check it without trusting this README
 
@@ -48,6 +50,29 @@ It prints the statement and its fingerprint, the same one the site shows. If the
 - **Seal:**
   - [`contracts/seal`](contracts/seal) stores a fingerprint once, with the answers it was computed from, and only with the account holder's signature (`require_auth`). Plumb holds no key that can seal. A seal by any other key is refused on-chain ([E-016](docs/EVIDENCE.md)).
   - The holder signs with Freighter, or any wallet or the Stellar CLI that signs a transaction XDR. The site checks the signed transaction seals exactly these answers, sends it, and shows the value read back from the contract.
+
+## Built during the hackathon
+
+Everything in this repository was written during Stellar Hacks: Full Orbit, whose submission period ran from 14 to 29 December 2026. The first commit is `862563b` (18 December, 22:27 UTC), and every commit since falls inside the period. To see each one with its time:
+
+```sh
+git log --reverse --format='%h %ad %s' --date=iso
+```
+
+| What was built | Where | When (UTC) |
+| --- | --- | --- |
+| Feasibility spikes: CCTP USDC to a muxed Stellar address on testnet; Blend and Soroswap balances rebuilt from Horizon history | `spike/` | 18 Dec |
+| The tax engine and CLI: history replay, classification under Circular 2026/21, CBN and Stellar DEX valuation, FIFO gains, the Soroban protocol readers, the holder's answers, the fingerprint | `engine/` | 18–19 Dec |
+| The site: home page, statement pages, `/verify`, the answer-and-sign page | `src/` | 18–19 Dec |
+| The seal contract: v1, then v2, which only the holder can sign | `contracts/seal/` | 19 Dec |
+| Decisions, evidence and raw captures, dependency notes | `docs/` | 18–19 Dec |
+
+What wasn't written here:
+- **Libraries:** open-source packages from npm and crates.io, listed in `package.json` and `contracts/seal/Cargo.toml`, used under their licences.
+- **The first app commit** (`785a8c1`) started from a minimal Next.js scaffold of the builder's own: config files, a layout and a preview-image route. Everything in it except the config files and a one-line image route has since been rewritten or removed.
+- **Data** is read at runtime from public sources: Horizon, Soroban RPC and the CBN's rates API.
+
+Nothing is mocked. What's unfinished is listed under [Limits](#limits).
 
 ## Evidence
 
